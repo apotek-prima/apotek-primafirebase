@@ -2694,9 +2694,14 @@
             <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="wallet" class="w-6 h-6 text-rose-600 shrink-0"></i> BIAYA OPERASIONAL APOTEK</h2>
             <p class="text-xs text-slate-500 mt-0.5">Catat pengeluaran rutin di luar pembelian obat (listrik, gaji, sewa, kemasan/plastik, kebersihan) untuk hitung laba bersih</p>
           </div>
-          <button type="button" onclick="printOperatingExpensesReport()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start">
-            <i data-lucide="printer" class="w-4 h-4"></i> Cetak Rekap Biaya
-          </button>
+          <div class="flex flex-wrap items-center gap-2 self-start">
+            <span id="biaya-cloud-sync-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E6F4EA] border border-[#7FD486]/60 text-[#124E96] text-[11px] font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Sinkronisasi Real-Time Aktif
+            </span>
+            <button type="button" onclick="printOperatingExpensesReport()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> Cetak Rekap Biaya
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -12803,7 +12808,11 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       toggleOpexCustomCategory('pos-opex-category', 'pos-opex-custom-wrap', 'pos-opex-custom-category');
 
       renderPosOpexList();
-      showToast(`Biaya operasional ${formatRupiah(amount)} disimpan & terhubung ke Laporan Keuangan dan Riwayat Transaksi.`);
+      updateCashierClosingPreview();
+      renderCashierClosingsTable();
+      renderOperatingExpensesTable();
+      renderTransactionsTable();
+      showToast(`Biaya operasional ${formatRupiah(amount)} disimpan & tersinkronisasi real-time.`);
     }
 
     function deletePosOrTrxOperatingExpense(opxId) {
@@ -14208,7 +14217,12 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       document.getElementById('opex-date').value = new Date().toISOString().slice(0, 10);
       toggleOpexCustomCategory('opex-category', 'opex-custom-cat-wrap', 'opex-custom-category');
       renderOperatingExpensesTable();
-      showToast('Biaya operasional berhasil disimpan.');
+      renderPosOpexList();
+      updateCashierClosingPreview();
+      renderCashierClosingsTable();
+      renderTransactionsTable();
+      if (currentTab === 'finance') renderFinanceReport();
+      showToast('Biaya operasional berhasil disimpan & tersinkronisasi real-time.');
     }
 
     function deleteOperatingExpense(opxId) {
@@ -14218,6 +14232,11 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         operatingExpenses = operatingExpenses.filter(x => x.id !== opxId);
         saveState(STORAGE_KEYS.OPEX, operatingExpenses);
         renderOperatingExpensesTable();
+        renderPosOpexList();
+        updateCashierClosingPreview();
+        renderCashierClosingsTable();
+        renderTransactionsTable();
+        if (currentTab === 'finance') renderFinanceReport();
         showToast('Biaya operasional dihapus.', 'info');
       });
     }
@@ -20616,10 +20635,12 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
   const CLOUD_BASE_PATH = 'medikaone_tenants/' + activeTenantId;
 
   if (syncConfig.mode === 'local') {
-    const syncBadge = document.getElementById('shift-cloud-sync-badge');
-    if (syncBadge) {
-      syncBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal / Offline (' + activeTenantId + ')';
-    }
+    ['shift-cloud-sync-badge', 'biaya-cloud-sync-badge'].forEach((badgeId) => {
+      const syncBadge = document.getElementById(badgeId);
+      if (syncBadge) {
+        syncBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal / Offline (' + activeTenantId + ')';
+      }
+    });
   } else {
     const firebaseConfig = (syncConfig.mode === 'custom' && syncConfig.customFirebase && syncConfig.customFirebase.databaseURL)
       ? syncConfig.customFirebase
@@ -20630,6 +20651,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     let isSyncingFromCloud = false;
     let hasInitialCloudSync = false;
     const pendingCloudWrites = new Map();
+    const queuedCloudWrites = new Map();
 
     const SYNCED_KEYS = [
       STORAGE_KEYS.SETTINGS,
@@ -20661,11 +20683,15 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       try {
         const jsonStr = JSON.stringify(value);
         localStorage.setItem(key, jsonStr);
-        if (!isSyncingFromCloud && hasInitialCloudSync && SYNCED_KEYS.includes(key)) {
-          pendingCloudWrites.set(key, { jsonStr, ts: Date.now() });
-          set(ref(cloudDb, CLOUD_BASE_PATH + '/' + key), jsonStr).catch(err => {
-            console.error('Gagal sinkron ke cloud:', err);
-          });
+        if (!isSyncingFromCloud && SYNCED_KEYS.includes(key)) {
+          if (hasInitialCloudSync) {
+            pendingCloudWrites.set(key, { jsonStr, ts: Date.now() });
+            set(ref(cloudDb, CLOUD_BASE_PATH + '/' + key), jsonStr).catch(err => {
+              console.error('Gagal sinkron ke cloud:', err);
+            });
+          } else {
+            queuedCloudWrites.set(key, jsonStr);
+          }
         }
       } catch (e) {
         if (typeof originalSaveState === 'function') originalSaveState(key, value);
@@ -20676,7 +20702,17 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     // Sinkronisasi Real-Time khusus untuk ruang database apotek ini saja (Mode Aman / Non-Destruktif)
     onValue(ref(cloudDb, CLOUD_BASE_PATH), (snapshot) => {
       const data = snapshot.val();
+      const firstSyncDone = !hasInitialCloudSync;
       hasInitialCloudSync = true;
+      if (firstSyncDone && queuedCloudWrites.size > 0) {
+        queuedCloudWrites.forEach((queuedJson, qKey) => {
+          pendingCloudWrites.set(qKey, { jsonStr: queuedJson, ts: Date.now() });
+          set(ref(cloudDb, CLOUD_BASE_PATH + '/' + qKey), queuedJson).catch(err => {
+            console.error('Gagal mengirim antrean sinkron ke cloud:', err);
+          });
+        });
+        queuedCloudWrites.clear();
+      }
       if (!data) {
         // Jangan otomatis menimpa/mengunggah data dummy saat cloud kosong;
         // Data baru hanya akan diunggah saat pengguna benar-benar menyimpan perubahan.
@@ -20812,6 +20848,82 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         }
       } catch (err) {
         console.error('Gagal sinkron real-time pendapatan shift:', err);
+      } finally {
+        isSyncingFromCloud = false;
+      }
+    });
+
+    // Listener khusus Real-Time untuk Biaya Operasional (Kasir/Shift, Tab Biaya, Laporan Keuangan & Riwayat Transaksi)
+    onValue(ref(cloudDb, CLOUD_BASE_PATH + '/' + STORAGE_KEYS.OPEX), (snap) => {
+      const raw = snap.val();
+      if (typeof raw !== 'string') return;
+      const pending = pendingCloudWrites.get(STORAGE_KEYS.OPEX);
+      if (pending) {
+        if (raw === pending.jsonStr) {
+          pendingCloudWrites.delete(STORAGE_KEYS.OPEX);
+          return;
+        }
+        if (Date.now() - pending.ts < 8000) return;
+        pendingCloudWrites.delete(STORAGE_KEYS.OPEX);
+      }
+      if (localStorage.getItem(STORAGE_KEYS.OPEX) === raw) return;
+      isSyncingFromCloud = true;
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          operatingExpenses = parsed;
+          localStorage.setItem(STORAGE_KEYS.OPEX, raw);
+          if (currentUser) {
+            if (currentTab === 'biaya') {
+              renderRecurringOpexTable();
+              renderOperatingExpensesTable();
+            } else if (currentTab === 'shift') {
+              renderPosOpexList();
+              updateCashierClosingPreview();
+              renderCashierClosingsTable();
+            } else if (currentTab === 'finance') {
+              renderFinanceReport();
+            } else if (currentTab === 'transactions') {
+              renderTransactionsTable();
+            } else if (currentTab === 'dashboard') {
+              renderDashboard();
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Gagal sinkron real-time biaya operasional:', err);
+      } finally {
+        isSyncingFromCloud = false;
+      }
+    });
+
+    // Listener khusus Real-Time untuk Jadwal Biaya Bulanan Otomatis (OPEX_RECURRING)
+    onValue(ref(cloudDb, CLOUD_BASE_PATH + '/' + STORAGE_KEYS.OPEX_RECURRING), (snap) => {
+      const raw = snap.val();
+      if (typeof raw !== 'string') return;
+      const pending = pendingCloudWrites.get(STORAGE_KEYS.OPEX_RECURRING);
+      if (pending) {
+        if (raw === pending.jsonStr) {
+          pendingCloudWrites.delete(STORAGE_KEYS.OPEX_RECURRING);
+          return;
+        }
+        if (Date.now() - pending.ts < 8000) return;
+        pendingCloudWrites.delete(STORAGE_KEYS.OPEX_RECURRING);
+      }
+      if (localStorage.getItem(STORAGE_KEYS.OPEX_RECURRING) === raw) return;
+      isSyncingFromCloud = true;
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          recurringOpex = parsed;
+          localStorage.setItem(STORAGE_KEYS.OPEX_RECURRING, raw);
+          if (currentUser && currentTab === 'biaya') {
+            renderRecurringOpexTable();
+            renderOperatingExpensesTable();
+          }
+        }
+      } catch (err) {
+        console.error('Gagal sinkron real-time jadwal biaya bulanan:', err);
       } finally {
         isSyncingFromCloud = false;
       }
