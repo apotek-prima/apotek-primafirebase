@@ -5057,10 +5057,10 @@
     // ==================== ISOLASI DATABASE PER APOTEK (MULTI-TENANT) ====================
     // Isi FIXED_TENANT_ID (contoh: 'apotek-sehat-01') jika ingin mengunci file HTML ini khusus untuk 1 apotek saja.
     // Biarkan kosong ('') agar ID Database bisa dipilih melalui URL (?apotek=kode) atau form Login.
-    const FIXED_TENANT_ID = 'apotek-prima';
-    const DEFAULT_TENANT_ID = 'apotek-prima';
-    const ACTIVE_TENANT_META_KEY = 'apotekprima_active_tenant_v1';
-    const KNOWN_TENANTS_META_KEY = 'apotekprima_known_tenants_v1';
+    const FIXED_TENANT_ID = '';
+    const DEFAULT_TENANT_ID = 'medikaone-utama';
+    const ACTIVE_TENANT_META_KEY = 'medikaone_active_tenant_v1';
+    const KNOWN_TENANTS_META_KEY = 'medikaone_known_tenants_v1';
 
     function getKnownTenants() {
       try {
@@ -20599,7 +20599,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     projectId: "apotek-prima",
     storageBucket: "apotek-prima.firebasestorage.app",
     messagingSenderId: "1001744089955",
-    appId: "1:1001744089955:web:72f3290563b1a97d648956"
+    appId: "1:1001744089955:web:fb91bc1c54d2745c648956"
   };
 
   const activeTenantId = window.MEDIKAONE_TENANT_ID || 'medikaone-utama';
