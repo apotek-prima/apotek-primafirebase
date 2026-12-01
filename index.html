@@ -96,6 +96,37 @@
       background-color: rgba(255, 255, 255, 0.18);
       color: #ffffff;
     }
+    /* Elemen Ikon Berwarna Berbeda di Setiap Judul Menu (Sesuai Referensi UI) */
+    .tab-section > div:first-child h2 > i,
+    .tab-section > div:first-child h2 > svg {
+      width: 1.65rem !important;
+      height: 1.65rem !important;
+      flex-shrink: 0;
+    }
+    #tab-pos > div:first-child h2 > i, #tab-pos > div:first-child h2 > svg { color: #16A34A !important; }
+    #tab-shift > div:first-child h2 > i, #tab-shift > div:first-child h2 > svg { color: #D97706 !important; }
+    #tab-rekammedis > div:first-child h2 > i, #tab-rekammedis > div:first-child h2 > svg { color: #E11D48 !important; }
+    #tab-peresepan > div:first-child h2 > i, #tab-peresepan > div:first-child h2 > svg { color: #0F766E !important; }
+    #tab-penerimaanresep > div:first-child h2 > i, #tab-penerimaanresep > div:first-child h2 > svg { color: #059669 !important; }
+    #tab-inventory > div:first-child h2 > i, #tab-inventory > div:first-child h2 > svg { color: #0D9488 !important; }
+    #tab-masterdata > div:first-child h2 > i, #tab-masterdata > div:first-child h2 > svg { color: #4F46E5 !important; }
+    #tab-pengadaan > div:first-child h2 > i, #tab-pengadaan > div:first-child h2 > svg { color: #EA580C !important; }
+    #tab-pemesanan > div:first-child h2 > i, #tab-pemesanan > div:first-child h2 > svg { color: #0284C7 !important; }
+    #tab-penerimaan > div:first-child h2 > i, #tab-penerimaan > div:first-child h2 > svg { color: #65A30D !important; }
+    #tab-retur > div:first-child h2 > i, #tab-retur > div:first-child h2 > svg { color: #DC2626 !important; }
+    #tab-hutangpbf > div:first-child h2 > i, #tab-hutangpbf > div:first-child h2 > svg { color: #9333EA !important; }
+    #tab-stockcard > div:first-child h2 > i, #tab-stockcard > div:first-child h2 > svg { color: #2563EB !important; }
+    #tab-pengeluaranstok > div:first-child h2 > i, #tab-pengeluaranstok > div:first-child h2 > svg { color: #DB2777 !important; }
+    #tab-pinjam > div:first-child h2 > i, #tab-pinjam > div:first-child h2 > svg { color: #0891B2 !important; }
+    #tab-opname > div:first-child h2 > i, #tab-opname > div:first-child h2 > svg { color: #7C3AED !important; }
+    #tab-transactions > div:first-child h2 > i, #tab-transactions > div:first-child h2 > svg { color: #CA8A04 !important; }
+    #tab-finance > div:first-child h2 > i, #tab-finance > div:first-child h2 > svg { color: #15803D !important; }
+    #tab-biaya > div:first-child h2 > i, #tab-biaya > div:first-child h2 > svg { color: #BE123C !important; }
+    #tab-suppliers > div:first-child h2 > i, #tab-suppliers > div:first-child h2 > svg { color: #0369A1 !important; }
+    #tab-users > div:first-child h2 > i, #tab-users > div:first-child h2 > svg { color: #6D28D9 !important; }
+    #tab-settings > div:first-child h2 > i, #tab-settings > div:first-child h2 > svg { color: #475569 !important; }
+    #tab-marginproduk > div:first-child h2 > i, #tab-marginproduk > div:first-child h2 > svg { color: #B45309 !important; }
+    #tab-backupexcel > div:first-child h2 > i, #tab-backupexcel > div:first-child h2 > svg { color: #166534 !important; }
     @media print {
       @page { margin: 12mm; }
       html, body {
@@ -627,6 +658,9 @@
           <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white shrink-0">
             <i data-lucide="menu" class="w-4 h-4"></i>
           </button>
+          <span id="topbar-page-icon-box" class="w-8 h-8 rounded-xl bg-white/15 border border-white/25 inline-flex items-center justify-center shrink-0 shadow-2xs">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-300"></i>
+          </span>
           <span id="topbar-page-title" class="font-bold tracking-wide text-[#F2F7FC] whitespace-nowrap">Dashboard Ringkasan</span>
           <span class="hidden xl:inline text-[#7FD486]/70">•</span>
           <span id="topbar-pharmacy-label" class="hidden xl:inline text-[11px] text-[#7FD486] font-medium whitespace-nowrap">MedikaOne</span>
@@ -3653,20 +3687,34 @@
                 <i data-lucide="file-plus" class="w-4 h-4"></i>
               </div>
               <div>
-                <h3 class="text-sm font-extrabold text-[#0D2E54]">4. Unduh Template Input Excel</h3>
-                <p class="text-[11px] text-slate-500">Isi data obat/supplier di Excel lalu impor kembali menggunakan mode <strong>Gabung</strong></p>
+                <h3 class="text-sm font-extrabold text-[#0D2E54]">4. Unduh Seluruh Template Default Excel</h3>
+                <p class="text-[11px] text-slate-500">Pilih template per modul atau unduh semua sekaligus, lalu impor kembali menggunakan mode <strong>Gabung</strong></p>
               </div>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="downloadExcelTemplate('Master_Barang')" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Template Master Barang
-              </button>
-              <button type="button" onclick="downloadExcelTemplate('Inventaris_Stok')" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Template Stok Obat
-              </button>
-              <button type="button" onclick="downloadExcelTemplate('Supplier_PBF')" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Template Supplier (PBF)
-              </button>
+            <button type="button" onclick="downloadAllExcelTemplates()" class="w-full py-2.5 px-4 rounded-xl bg-[#3F9B46] hover:bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-2xs transition-colors">
+              <i data-lucide="files" class="w-4 h-4"></i> Unduh Semua Template Default (1 File Gabungan)
+            </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" onclick="downloadExcelTemplate('Master_Barang')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Master Barang</button>
+              <button type="button" onclick="downloadExcelTemplate('Inventaris_Stok')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Inventaris Stok</button>
+              <button type="button" onclick="downloadExcelTemplate('Supplier_PBF')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Supplier (PBF)</button>
+              <button type="button" onclick="downloadExcelTemplate('Transaksi_Kasir')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Transaksi Kasir</button>
+              <button type="button" onclick="downloadExcelTemplate('Pemesanan_SP')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Pemesanan (SP)</button>
+              <button type="button" onclick="downloadExcelTemplate('Penerimaan_Barang')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Penerimaan (LPB)</button>
+              <button type="button" onclick="downloadExcelTemplate('Retur_Barang')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Retur Barang</button>
+              <button type="button" onclick="downloadExcelTemplate('Hutang_PBF')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Hutang PBF</button>
+              <button type="button" onclick="downloadExcelTemplate('Kartu_Stok')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Kartu Stok</button>
+              <button type="button" onclick="downloadExcelTemplate('Pengeluaran_Stok')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Pengeluaran Stok</button>
+              <button type="button" onclick="downloadExcelTemplate('Pinjam_Apotek')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Pinjam Apotek</button>
+              <button type="button" onclick="downloadExcelTemplate('Stok_Opname')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Stok Opname</button>
+              <button type="button" onclick="downloadExcelTemplate('Biaya_Operasional')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Biaya Operasional</button>
+              <button type="button" onclick="downloadExcelTemplate('Biaya_Rutin')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Biaya Rutin</button>
+              <button type="button" onclick="downloadExcelTemplate('Tutup_Kasir_Shift')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Manajemen Shift</button>
+              <button type="button" onclick="downloadExcelTemplate('Pengguna_Akses')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Pengguna &amp; Akses</button>
+              <button type="button" onclick="downloadExcelTemplate('E_Rekam_Medis_Pasien')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> E-Rekam Medis (Pasien)</button>
+              <button type="button" onclick="downloadExcelTemplate('E_Rekam_Medis_SOAP')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Riwayat SOAP (EMR)</button>
+              <button type="button" onclick="downloadExcelTemplate('Peresepan_Penerimaan')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Peresepan &amp; Resep</button>
+              <button type="button" onclick="downloadExcelTemplate('Pengaturan_Apotek')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> Pengaturan Apotek</button>
             </div>
           </div>
         </div>
@@ -6333,8 +6381,40 @@
         peresepan: 'Peresepan Dokter (E-Resep)',
         penerimaanresep: 'Penerimaan Resep'
       };
+      const TAB_TOPBAR_ICONS = {
+        dashboard: { icon: 'layout-dashboard', color: 'text-emerald-300' },
+        pos: { icon: 'shopping-cart', color: 'text-emerald-300' },
+        shift: { icon: 'clock', color: 'text-amber-300' },
+        rekammedis: { icon: 'file-heart', color: 'text-rose-300' },
+        peresepan: { icon: 'stethoscope', color: 'text-teal-300' },
+        penerimaanresep: { icon: 'file-check-2', color: 'text-emerald-300' },
+        inventory: { icon: 'pill', color: 'text-teal-300' },
+        masterdata: { icon: 'database', color: 'text-indigo-300' },
+        pengadaan: { icon: 'clipboard-list', color: 'text-orange-300' },
+        pemesanan: { icon: 'file-plus', color: 'text-sky-300' },
+        penerimaan: { icon: 'package-check', color: 'text-lime-300' },
+        retur: { icon: 'rotate-ccw', color: 'text-red-300' },
+        hutangpbf: { icon: 'credit-card', color: 'text-purple-300' },
+        stockcard: { icon: 'file-text', color: 'text-blue-300' },
+        pengeluaranstok: { icon: 'package-minus', color: 'text-pink-300' },
+        pinjam: { icon: 'arrow-left-right', color: 'text-cyan-300' },
+        opname: { icon: 'clipboard-check', color: 'text-violet-300' },
+        transactions: { icon: 'receipt', color: 'text-yellow-300' },
+        finance: { icon: 'trending-up', color: 'text-green-300' },
+        biaya: { icon: 'wallet', color: 'text-rose-300' },
+        suppliers: { icon: 'truck', color: 'text-sky-300' },
+        users: { icon: 'shield-check', color: 'text-purple-300' },
+        settings: { icon: 'settings', color: 'text-slate-200' },
+        marginproduk: { icon: 'tags', color: 'text-amber-300' },
+        backupexcel: { icon: 'file-spreadsheet', color: 'text-emerald-300' }
+      };
       const topTitleEl = document.getElementById('topbar-page-title');
       if (topTitleEl) topTitleEl.textContent = TAB_TITLES[tabName] || 'Sistem Manajemen Apotek';
+      const topIconBoxEl = document.getElementById('topbar-page-icon-box');
+      if (topIconBoxEl) {
+        const iconMeta = TAB_TOPBAR_ICONS[tabName] || { icon: 'layout-dashboard', color: 'text-emerald-300' };
+        topIconBoxEl.innerHTML = `<i data-lucide="${iconMeta.icon}" class="w-4 h-4 ${iconMeta.color}"></i>`;
+      }
 
       document.querySelectorAll('.nav-item').forEach(btn => {
         const btnTab = btn.getAttribute('data-tab');
@@ -16435,12 +16515,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }
     }
 
-    function downloadExcelTemplate(sheetName) {
-      if (typeof XLSX === 'undefined') {
-        showToast('Library Excel belum termuat. Pastikan koneksi internet aktif.', 'error');
-        return;
-      }
-      const templates = {
+    function getAllDefaultExcelTemplates() {
+      return {
         Master_Barang: [
           { code: '159601', name: 'Contoh Paracetamol 500mg', midCode: 'OBT-GEN', largestUnit: 'BOX', smallestUnit: 'Strip', conversion: 10, manufacturer: 'PT Kimia Farma Tbk', subCategory: 'OBAT', drugClass: 'Bebas', status: 'Aktif' }
         ],
@@ -16449,20 +16525,103 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         ],
         Supplier_PBF: [
           { name: 'PT Contoh PBF Nusantara', contact: 'Nama Sales / PIC', phone: '0812-0000-0000', address: 'Jl. Contoh Alamat No. 1' }
+        ],
+        Transaksi_Kasir: [
+          { invoiceNo: 'INV/20261201/0001', date: '2026-12-01T09:00:00.000Z', customer: 'Umum', serviceType: 'Swamedikasi / Umum', cashier: 'Pemilik Apotek', paymentMethod: 'Tunai', subtotal: 16000, discount: 0, tuslah: 0, ppn: 0, rounding: 0, total: 16000, cashReceived: 20000, change: 4000 }
+        ],
+        Pemesanan_SP: [
+          { poNumber: 'SP/REG/202612/001', date: '2026-12-01', supplier: 'PT Bina San Prima', category: 'Obat Reguler', spType: 'SP Reguler', totalAmount: 600000, status: 'Menunggu Pengiriman', notes: 'Contoh catatan SP' }
+        ],
+        Penerimaan_Barang: [
+          { lpbNumber: 'LPB/202612/001', invoiceNo: 'FK-PBF-001', poNumber: 'SP/REG/202612/001', supplier: 'PT Bina San Prima', date: '2026-12-01', dueDate: '2026-12-31', totalAmount: 666000, receiver: 'Pemilik Apotek' }
+        ],
+        Retur_Barang: [
+          { returnNo: 'RET/202612/001', date: '2026-12-01', type: 'PBF', partner: 'PT Bina San Prima', itemName: 'Contoh Paracetamol 500mg', qty: 2, unit: 'Strip', unitPrice: 6000, totalValue: 12000, reason: 'Barang Rusak / Kemasan Cacat' }
+        ],
+        Hutang_PBF: [
+          { invoiceNo: 'FK-PBF-001', supplier: 'PT Bina San Prima', date: '2026-12-01', dueDate: '2026-12-31', totalAmount: 666000, returnDeduction: 0, paidAmount: 0, status: 'Belum Lunas' }
+        ],
+        Kartu_Stok: [
+          { _itemKey: 'contoh paracetamol 500mg', date: '2026-12-01T09:00:00.000Z', itemName: 'Contoh Paracetamol 500mg', type: 'Input Stok Awal', refNo: 'INIT-001', batch: 'BTH-2601A', expiry: '2028-12-31', qtyIn: 50, qtyOut: 0, balanceAfter: 50, note: 'Stok awal' }
+        ],
+        Pengeluaran_Stok: [
+          { date: '2026-12-01T09:00:00.000Z', invoiceNo: 'INV/20261201/0001', source: 'KASIR', itemName: 'Contoh Paracetamol 500mg', batch: 'BTH-2601A', expiry: '2028-12-31', qty: 2, unit: 'Strip', sellPrice: 8000, totalValue: 16000, customer: 'Umum', cashier: 'Pemilik Apotek' }
+        ],
+        Pinjam_Apotek: [
+          { docNo: 'PJM/202612/001', date: '2026-12-01', type: 'MEMINJAM', partner: 'Apotek Mitra Sehat', itemName: 'Contoh Paracetamol 500mg', qty: 5, unit: 'Strip', pic: 'Budi', status: 'Belum Dikembalikan', notes: 'Dikembalikan setelah faktur PBF datang' }
+        ],
+        Stok_Opname: [
+          { agendaNo: 'SO/202612/001', title: 'Stok Opname Bulanan Desember 2026', date: '2026-12-01', officer: 'Pemilik Apotek', totalItems: 1, diffItems: 0, totalDiffValue: 0, notes: 'Pemeriksaan rutin' }
+        ],
+        Biaya_Operasional: [
+          { date: '2026-12-01', category: 'Listrik & Air', amount: 250000, note: 'Token listrik apotek', user: 'Pemilik Apotek' }
+        ],
+        Biaya_Rutin: [
+          { category: 'Sewa Tempat', dayOfMonth: 1, amount: 3000000, note: 'Sewa ruko bulanan', active: true }
+        ],
+        Tutup_Kasir_Shift: [
+          { date: '2026-12-01', cashier: 'Pemilik Apotek', cashAmount: 500000, nonCashAmount: 250000, appSalesTotal: 750000, opexTotal: 0, diff: 0, note: 'Shift Pagi' }
+        ],
+        Pengguna_Akses: [
+          { name: 'Kasir Contoh', username: 'kasir1', password: '123', role: 'Kasir', status: 'Aktif' }
+        ],
+        E_Rekam_Medis_Pasien: [
+          { rmNumber: 'RM-0001', name: 'Contoh Pasien', nik: '3201010101900001', gender: 'Laki-laki', dob: '1990-01-01', bloodType: 'O', phone: '0812-0000-0001', address: 'Jl. Sehat No. 10', history: 'Tidak ada' }
+        ],
+        E_Rekam_Medis_SOAP: [
+          { date: '2026-12-01', patientName: 'Contoh Pasien', doctor: 'dr. Ana', bp: '120/80', hr: '80', temp: '36.5', weight: '65', height: '170', subjective: 'Demam 2 hari', objective: 'Suhu 37.8C', assessment: 'Febris', plan: 'Paracetamol 3x1' }
+        ],
+        Peresepan_Penerimaan: [
+          { rxNumber: 'RSP/202612/0001', date: '2026-12-01', doctorName: 'dr. Ana', doctorSip: '503/SIP/2025/012', patientName: 'Contoh Pasien', diagnosis: 'Febris', status: 'BELUM', grandTotal: 16000, notes: '-' }
+        ],
+        Pengaturan_Apotek: [
+          { pharmacyName: 'MedikaOne', tagline: 'Satu Solusi Untuk Apotek Modern', sia: '503/SIA/2024/001', apjName: 'apt. Diah Suci Ramadhani, S.Farm', sipa: '19950817/SIPA/2024/001', stra: '19950817/STRA/2018/001', phone: '(021) 555-0192', address: 'Jl. Kesehatan Raya No. 45', profitMargin: 25, ppn: 11 }
         ]
       };
+    }
+
+    function downloadExcelTemplate(sheetName) {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat. Pastikan koneksi internet aktif.', 'error');
+        return;
+      }
+      const templates = getAllDefaultExcelTemplates();
       const sampleRows = templates[sheetName];
-      if (!sampleRows) return;
+      if (!sampleRows) {
+        showToast(`Template untuk modul ${sheetName} tidak ditemukan.`, 'error');
+        return;
+      }
       try {
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.json_to_sheet(sampleRows);
         ws['!cols'] = Object.keys(sampleRows[0]).map(k => ({ wch: Math.max(k.length + 6, 18) }));
-        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
         XLSX.writeFile(wb, `Template_${sheetName}.xlsx`);
         showToast(`Template ${sheetName} berhasil diunduh!`, 'success');
       } catch (err) {
         console.error(err);
         showToast('Gagal membuat template Excel: ' + err.message, 'error');
+      }
+    }
+
+    function downloadAllExcelTemplates() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat. Pastikan koneksi internet aktif.', 'error');
+        return;
+      }
+      try {
+        const templates = getAllDefaultExcelTemplates();
+        const wb = XLSX.utils.book_new();
+        Object.entries(templates).forEach(([sheetName, sampleRows]) => {
+          const ws = XLSX.utils.json_to_sheet(sampleRows);
+          ws['!cols'] = Object.keys(sampleRows[0]).map(k => ({ wch: Math.max(k.length + 6, 18) }));
+          XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
+        });
+        XLSX.writeFile(wb, 'Template_Default_MedikaOne_Lengkap.xlsx');
+        showToast('Seluruh 20 template default Excel berhasil diunduh dalam 1 file!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengunduh seluruh template Excel: ' + err.message, 'error');
       }
     }
 
@@ -17310,58 +17469,128 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
     function printStockOutReport() {
       const list = getFilteredStockOutRecords();
+      const mode = document.getElementById('so-view-mode')?.value || 'DETAIL';
       const totalQty = list.reduce((s, r) => s + Number(r.qty || 0), 0);
-      const totalVal = list.reduce((s, r) => s + Number(r.totalValue || 0), 0);
+      const totalVal = list.reduce((s, r) => s + Number(r.totalValue || (Number(r.qty || 0) * Number(r.sellPrice || 0))), 0);
       const startD = document.getElementById('so-date-start')?.value || 'Semua';
       const endD = document.getElementById('so-date-end')?.value || 'Sekarang';
-      const rowsHtml = list.length === 0
-        ? `<tr><td colspan="8" class="py-4 text-center text-slate-400">Tidak ada data pengeluaran stok.</td></tr>`
-        : list.map((r, i) => {
-          const medSnap = (!r.expiry || r.expiry === '-')
-            ? inventory.find(m => (r.itemId && m.id === r.itemId) || (m.name || '').toLowerCase() === (r.itemName || '').toLowerCase())
-            : null;
-          const expVal = (r.expiry && r.expiry !== '-') ? r.expiry : (medSnap?.expiry || '-');
-          return `
-          <tr class="border-b border-slate-200">
-            <td class="py-1.5 px-2 text-center">${i + 1}</td>
-            <td class="py-1.5 px-2">${formatDateTime(r.date)}</td>
-            <td class="py-1.5 px-2 font-mono">${r.invoiceNo || '-'}</td>
-            <td class="py-1.5 px-2 font-semibold">${r.itemName || '-'}</td>
-            <td class="py-1.5 px-2 text-center font-mono">${expVal}</td>
-            <td class="py-1.5 px-2 text-center">${r.qty} ${r.unit || ''}</td>
-            <td class="py-1.5 px-2 text-right">${formatRupiah(r.sellPrice || 0)}</td>
-            <td class="py-1.5 px-2 text-right font-bold">${formatRupiah(r.totalValue || 0)}</td>
-          </tr>`;
-        }).join('');
+      const srcVal = document.getElementById('so-source-filter')?.value || 'ALL';
+      const srcLabel = srcVal === 'KASIR' ? 'Kasir' : (srcVal === 'PENERIMAAN_RESEP' ? 'Penerimaan Resep' : 'Semua Sumber');
+      const modeLabel = mode === 'REKAP' ? 'Rekap Per Obat' : 'Detail Transaksi';
 
-      document.getElementById('print-modal-title').textContent = 'Laporan Pengeluaran Stok (Obat Terjual)';
-      document.getElementById('print-area').innerHTML = buildRepeatingHeaderPrintDoc({
-        headerHtml: buildStandardPrintHeader('LAPORAN PENGELUARAN STOK (OBAT TERJUAL)', `Periode: ${startD} s.d ${endD}`),
-        bodyHtml: `
-          <table class="w-full text-left border-collapse text-[11px] mb-4">
+      let tableHtml = '';
+      if (mode === 'REKAP') {
+        const byItem = new Map();
+        list.forEach(r => {
+          const q = Number(r.qty || 0);
+          const v = Number(r.totalValue || (q * Number(r.sellPrice || 0)));
+          const k = (r.itemName || '-').trim().toLowerCase();
+          if (!byItem.has(k)) {
+            byItem.set(k, { itemName: r.itemName || '-', unit: r.unit || 'Satuan', trxCount: 0, qty: 0, totalValue: 0, lastDate: r.date || '' });
+          }
+          const agg = byItem.get(k);
+          agg.trxCount += 1;
+          agg.qty += q;
+          agg.totalValue += v;
+          if (String(r.date || '') > String(agg.lastDate || '')) agg.lastDate = r.date;
+        });
+        const rekapRows = Array.from(byItem.values()).sort((a, b) => b.qty - a.qty);
+        const rowsHtml = rekapRows.length === 0
+          ? `<tr><td colspan="6" class="border border-slate-300 py-4 text-center text-slate-400">Tidak ada data pengeluaran stok.</td></tr>`
+          : rekapRows.map((row, i) => `
+            <tr>
+              <td class="border border-slate-300 py-1.5 px-2 text-center">${i + 1}</td>
+              <td class="border border-slate-300 py-1.5 px-2 font-semibold">${row.itemName}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-center">${row.trxCount}x</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-center font-bold">${row.qty.toLocaleString('id-ID')} ${row.unit}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-right font-bold">${formatRupiah(row.totalValue)}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-center">${row.lastDate ? formatDateTime(row.lastDate) : '-'}</td>
+            </tr>`).join('');
+        tableHtml = `
+          <table class="w-full border-collapse border border-slate-300 text-[11px]">
             <thead>
-              <tr class="bg-slate-100 border-y border-slate-300 font-bold uppercase text-[10px]">
-                <th class="py-2 px-2 text-center w-10">No</th>
-                <th class="py-2 px-2">Waktu</th>
-                <th class="py-2 px-2">No. Invoice</th>
-                <th class="py-2 px-2">Nama Obat</th>
-                <th class="py-2 px-2 text-center">Expire Date</th>
-                <th class="py-2 px-2 text-center">Qty Keluar</th>
-                <th class="py-2 px-2 text-right">Harga</th>
-                <th class="py-2 px-2 text-right">Subtotal</th>
+              <tr class="bg-slate-100 font-bold uppercase text-[10px]">
+                <th class="border border-slate-300 py-2 px-2 text-center w-10">No</th>
+                <th class="border border-slate-300 py-2 px-2 text-left">Nama Obat</th>
+                <th class="border border-slate-300 py-2 px-2 text-center">Frekuensi</th>
+                <th class="border border-slate-300 py-2 px-2 text-center">Total Terjual</th>
+                <th class="border border-slate-300 py-2 px-2 text-right">Total Nilai Penjualan</th>
+                <th class="border border-slate-300 py-2 px-2 text-center">Terakhir Terjual</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
             <tfoot>
-              <tr class="border-t-2 border-slate-400 font-extrabold bg-slate-50">
-                <td colspan="5" class="py-2 px-2 text-right">TOTAL PENGELUARAN STOK</td>
-                <td class="py-2 px-2 text-center">${totalQty.toLocaleString('id-ID')} Unit</td>
-                <td class="py-2 px-2"></td>
-                <td class="py-2 px-2 text-right">${formatRupiah(totalVal)}</td>
+              <tr class="font-extrabold bg-slate-50">
+                <td colspan="3" class="border border-slate-300 py-2 px-2 text-right">TOTAL PENGELUARAN STOK</td>
+                <td class="border border-slate-300 py-2 px-2 text-center">${totalQty.toLocaleString('id-ID')} Unit</td>
+                <td class="border border-slate-300 py-2 px-2 text-right">${formatRupiah(totalVal)}</td>
+                <td class="border border-slate-300 py-2 px-2"></td>
               </tr>
             </tfoot>
-          </table>`
-      });
+          </table>`;
+      } else {
+        const rowsHtml = list.length === 0
+          ? `<tr><td colspan="8" class="border border-slate-300 py-4 text-center text-slate-400">Tidak ada data pengeluaran stok.</td></tr>`
+          : list.map((r, i) => {
+            const medSnap = (!r.expiry || r.expiry === '-')
+              ? inventory.find(m => (r.itemId && m.id === r.itemId) || (m.name || '').toLowerCase() === (r.itemName || '').toLowerCase())
+              : null;
+            const expVal = (r.expiry && r.expiry !== '-') ? r.expiry : (medSnap?.expiry || '-');
+            return `
+            <tr>
+              <td class="border border-slate-300 py-1.5 px-2 text-center">${i + 1}</td>
+              <td class="border border-slate-300 py-1.5 px-2">${formatDateTime(r.date)}</td>
+              <td class="border border-slate-300 py-1.5 px-2 font-mono">${r.invoiceNo || '-'}</td>
+              <td class="border border-slate-300 py-1.5 px-2 font-semibold">${r.itemName || '-'}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-center font-mono">${expVal}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-center">${Number(r.qty || 0).toLocaleString('id-ID')} ${r.unit || ''}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-right">${formatRupiah(r.sellPrice || 0)}</td>
+              <td class="border border-slate-300 py-1.5 px-2 text-right font-bold">${formatRupiah(r.totalValue || 0)}</td>
+            </tr>`;
+          }).join('');
+        tableHtml = `
+          <table class="w-full border-collapse border border-slate-300 text-[11px]">
+            <thead>
+              <tr class="bg-slate-100 font-bold uppercase text-[10px]">
+                <th class="border border-slate-300 py-2 px-2 text-center w-10">No</th>
+                <th class="border border-slate-300 py-2 px-2 text-left">Waktu</th>
+                <th class="border border-slate-300 py-2 px-2 text-left">No. Invoice</th>
+                <th class="border border-slate-300 py-2 px-2 text-left">Nama Obat</th>
+                <th class="border border-slate-300 py-2 px-2 text-center">Expire Date</th>
+                <th class="border border-slate-300 py-2 px-2 text-center">Qty Keluar</th>
+                <th class="border border-slate-300 py-2 px-2 text-right">Harga</th>
+                <th class="border border-slate-300 py-2 px-2 text-right">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr class="font-extrabold bg-slate-50">
+                <td colspan="5" class="border border-slate-300 py-2 px-2 text-right">TOTAL PENGELUARAN STOK</td>
+                <td class="border border-slate-300 py-2 px-2 text-center">${totalQty.toLocaleString('id-ID')} Unit</td>
+                <td class="border border-slate-300 py-2 px-2"></td>
+                <td class="border border-slate-300 py-2 px-2 text-right">${formatRupiah(totalVal)}</td>
+              </tr>
+            </tfoot>
+          </table>`;
+      }
+
+      document.getElementById('print-modal-title').textContent = `Laporan Pengeluaran Stok (${modeLabel})`;
+      document.getElementById('print-area').innerHTML = `
+        <div class="space-y-4 text-xs">
+          ${getPharmacyKopHtml('LAPORAN PENGELUARAN STOK (OBAT TERJUAL)', `
+            <p class="font-bold text-[11px] mt-1 text-slate-800">Mode: ${modeLabel} • Sumber: ${srcLabel}</p>
+            <p class="text-[10.5px] text-slate-500">Periode: ${startD} s.d ${endD}</p>
+          `)}
+          ${tableHtml}
+          <div class="pt-4 flex justify-end text-[11px]">
+            <div class="text-center min-w-[200px]">
+              <p class="text-slate-500">Dicetak: ${new Date().toLocaleString('id-ID')}</p>
+              <p class="font-bold text-slate-800 mt-12 border-t border-slate-400 pt-1">${settings?.apjName || 'Apoteker Penanggung Jawab'}</p>
+              <p class="text-[10px] text-slate-500">${settings?.sipa ? 'SIPA: ' + settings.sipa : ''}</p>
+            </div>
+          </div>
+        </div>
+      `;
       document.getElementById('document-print-modal').classList.remove('hidden');
       safeRefreshIcons();
     }
