@@ -11183,6 +11183,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
     }
 
     let _activeSpPrintPoId = null;
+    let _activeSpPrintMode = 'AUTO_A4';
 
     function syncSpPrintDateAcrossSheets(sourceEl) {
       if (!sourceEl) return;
@@ -11237,8 +11238,11 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       if (Object.keys(sheetNos).length > 0) {
         po.sheetPoNumbers = sheetNos;
       }
+      if (_activeSpPrintMode) {
+        po.printPageMode = _activeSpPrintMode;
+      }
       saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
-      showToast('Perubahan nomor surat, tanggal & keterangan SP berhasil disimpan!', 'success');
+      showToast('Perubahan jumlah item/lembar, nomor surat, tanggal & keterangan SP berhasil disimpan!', 'success');
     }
 
     function getSpNumberForSheet(po, pageIdx) {
@@ -11257,11 +11261,8 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       return `${baseNo}-${pageIdx + 1}`;
     }
 
-    function changeSpItemsPerPage(modeVal) {
-      if (!_activeSpPrintPoId) return;
-      const po = purchaseOrders.find(x => x.id === _activeSpPrintPoId);
+    function captureSpPrintDraftEdits(po) {
       if (!po) return;
-      // Simpan draft edit sementara sebelum render ulang
       const dateEl = document.querySelector('.sp-print-date-edit');
       if (dateEl) {
         po.printDateText = (dateEl.textContent || '').trim();
@@ -11274,7 +11275,34 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
           po.items[idx].hasCustomKeterangan = true;
         }
       });
+    }
+
+    function changeSpItemsPerPage(modeVal) {
+      if (!_activeSpPrintPoId) return;
+      const po = purchaseOrders.find(x => x.id === _activeSpPrintPoId);
+      if (!po) return;
+      captureSpPrintDraftEdits(po);
+      if (modeVal === 'CUSTOM') {
+        const inp = document.getElementById('sp-custom-items-input');
+        const n = Math.max(1, Math.min(200, Number(inp?.value || 15)));
+        openSpPrintModal(po, String(n));
+        return;
+      }
       openSpPrintModal(po, modeVal || 'AUTO_A4');
+    }
+
+    function applySpCustomItemsCount(delta = 0) {
+      if (!_activeSpPrintPoId) return;
+      const po = purchaseOrders.find(x => x.id === _activeSpPrintPoId);
+      if (!po) return;
+      const inp = document.getElementById('sp-custom-items-input');
+      let val = Number(inp?.value || 15);
+      if (!Number.isFinite(val) || val < 1) val = 1;
+      if (delta !== 0) val = Math.max(1, Math.min(200, val + delta));
+      val = Math.max(1, Math.min(200, Math.round(val)));
+      if (inp) inp.value = String(val);
+      captureSpPrintDraftEdits(po);
+      openSpPrintModal(po, String(val));
     }
 
     function openSpPrintModal(po, customMode) {
@@ -11282,7 +11310,8 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       const spTypeRaw = String(po.spType || 'SP Reguler').trim();
       const spTypeUpper = spTypeRaw.toUpperCase();
       const isReguler = spTypeUpper.includes('REGULER');
-      const pageMode = customMode ? String(customMode) : 'AUTO_A4';
+      const pageMode = customMode ? String(customMode) : (po.printPageMode ? String(po.printPageMode) : 'AUTO_A4');
+      _activeSpPrintMode = pageMode;
 
       const pharmacyName = (settings.pharmacyName || 'MedikaOne').trim();
       const pharmacyAddress = (settings.address || '-').trim();
@@ -11567,26 +11596,44 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
 
       const totalPages = pages.length;
 
+      const isAutoMode = (pageMode === 'AUTO_A4' || pageMode === 'AUTO_F4');
+      const currentPerSheetVal = isAutoMode
+        ? (pages[0]?.items?.length || (isReguler ? 22 : 13))
+        : Math.max(1, Number(pageMode) || (isReguler ? 22 : 13));
+
       const modeOptions = [
-        { val: 'AUTO_A4', label: 'Otomatis Full Lembar (A4)' },
-        { val: 'AUTO_F4', label: 'Otomatis Full Lembar (F4)' },
-        { val: '15', label: '15 item / lembar' },
-        { val: '20', label: '20 item / lembar' },
-        { val: '22', label: '22 item / lembar' },
-        { val: '25', label: '25 item / lembar' },
-        { val: '30', label: '30 item / lembar' }
-      ].map(o => `<option value="${o.val}" ${pageMode === o.val ? 'selected' : ''}>${o.label}</option>`).join('');
+        { val: 'AUTO_A4', label: 'Otomatis Full (A4)' },
+        { val: 'AUTO_F4', label: 'Otomatis Full (F4)' },
+        { val: 'CUSTOM', label: 'Atur Manual (Item/Lembar)' }
+      ].map(o => `<option value="${o.val}" ${(isAutoMode ? pageMode === o.val : o.val === 'CUSTOM') ? 'selected' : ''}>${o.label}</option>`).join('');
 
       const editToolbarHtml = `
-        <div class="no-print" style="margin:0 0 12px 0; padding:8px 12px; border-radius:10px; background:#FFFBEB; border:1px solid #FDE68A; font-family:Inter, sans-serif; font-size:11px; color:#78350F; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-          <span>Total <strong>${totalPages} lembar SP</strong> (No. Surat berbeda tiap lembar, kop surat di tiap halaman &amp; No. urut mulai dari 1). Klik <strong>No. Surat</strong>, <strong>Tanggal</strong>, atau <strong>Keterangan</strong> untuk edit.</span>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-            <select onchange="changeSpItemsPerPage(this.value)" style="padding:4px 8px; border-radius:7px; background:#ffffff; border:1px solid #cbd5e1; color:#0D2E54; font-weight:700; font-size:10.5px; cursor:pointer;">
-              ${modeOptions}
-            </select>
-            <button type="button" onclick="clearSpPrintDate()" style="padding:4px 10px; border-radius:7px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:700; font-size:10.5px; cursor:pointer;">Kosongkan Tanggal</button>
-            <button type="button" onclick="clearSpPrintNotes()" style="padding:4px 10px; border-radius:7px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:700; font-size:10.5px; cursor:pointer;">Kosongkan Keterangan</button>
-            <button type="button" onclick="saveSpPrintEdits('${po.id}')" style="padding:4px 11px; border-radius:7px; background:#15803D; border:1px solid #15803D; color:#ffffff; font-weight:700; font-size:10.5px; cursor:pointer;">Simpan Perubahan</button>
+        <div class="no-print" style="margin:0 0 12px 0; padding:10px 12px; border-radius:10px; background:#FFFBEB; border:1px solid #FDE68A; font-family:Inter, sans-serif; font-size:11px; color:#78350F; display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <span>Total <strong>${totalPages} lembar SP</strong> (<strong>${allItems.length} item</strong> • No. Surat berbeda tiap lembar, kop surat di tiap halaman &amp; No. urut mulai dari 1). Klik <strong>No. Surat</strong>, <strong>Tanggal</strong>, atau <strong>Keterangan</strong> untuk edit.</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px dashed #FCD34D;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <span style="font-weight:700; color:#0D2E54;">Mode Lembar:</span>
+              <select onchange="changeSpItemsPerPage(this.value)" style="padding:4px 8px; border-radius:7px; background:#ffffff; border:1px solid #cbd5e1; color:#0D2E54; font-weight:700; font-size:10.5px; cursor:pointer;">
+                ${modeOptions}
+              </select>
+              <div style="display:inline-flex; align-items:center; gap:4px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:2px 6px;">
+                <span style="font-size:10.5px; font-weight:700; color:#475569;">Jml Item/Lembar:</span>
+                <button type="button" onclick="applySpCustomItemsCount(-1)" title="Kurangi 1 item per lembar" style="width:22px; height:22px; border-radius:5px; background:#F1F5F9; border:1px solid #cbd5e1; color:#0D2E54; font-weight:800; font-size:12px; line-height:1; cursor:pointer;">-</button>
+                <input id="sp-custom-items-input" type="number" min="1" max="200" value="${currentPerSheetVal}"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); applySpCustomItemsCount(0);}"
+                  onchange="applySpCustomItemsCount(0)"
+                  style="width:48px; text-align:center; padding:2px 4px; border-radius:5px; border:1px solid #94a3b8; color:#124E96; font-weight:800; font-size:11px; outline:none;" />
+                <button type="button" onclick="applySpCustomItemsCount(1)" title="Tambah 1 item per lembar" style="width:22px; height:22px; border-radius:5px; background:#F1F5F9; border:1px solid #cbd5e1; color:#0D2E54; font-weight:800; font-size:12px; line-height:1; cursor:pointer;">+</button>
+                <button type="button" onclick="applySpCustomItemsCount(0)" style="padding:3px 9px; border-radius:6px; background:#124E96; border:1px solid #124E96; color:#ffffff; font-weight:700; font-size:10.5px; cursor:pointer;">Terapkan</button>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <button type="button" onclick="clearSpPrintDate()" style="padding:4px 10px; border-radius:7px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:700; font-size:10.5px; cursor:pointer;">Kosongkan Tanggal</button>
+              <button type="button" onclick="clearSpPrintNotes()" style="padding:4px 10px; border-radius:7px; background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-weight:700; font-size:10.5px; cursor:pointer;">Kosongkan Keterangan</button>
+              <button type="button" onclick="saveSpPrintEdits('${po.id}')" style="padding:4px 11px; border-radius:7px; background:#15803D; border:1px solid #15803D; color:#ffffff; font-weight:700; font-size:10.5px; cursor:pointer;">Simpan Perubahan</button>
+            </div>
           </div>
         </div>
       `;
