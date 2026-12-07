@@ -3793,6 +3793,22 @@
                     <button type="button" onclick="previewUiSound('soundLoginError')" class="px-2 py-0.5 rounded-md bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[#124E96] text-[10px] font-bold shrink-0">Tes</button>
                   </div>
 
+                  <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200/80">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-semibold min-w-0">
+                      <input id="fx-sound-notify-ok" type="checkbox" checked onchange="onUiEffectsInputChange()" class="rounded text-[#124E96] shrink-0" />
+                      <span class="truncate">Bunyi Notifikasi Berhasil</span>
+                    </label>
+                    <button type="button" onclick="previewUiSound('soundNotifySuccess')" class="px-2 py-0.5 rounded-md bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[#124E96] text-[10px] font-bold shrink-0">Tes</button>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200/80">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-semibold min-w-0">
+                      <input id="fx-sound-notify-err" type="checkbox" checked onchange="onUiEffectsInputChange()" class="rounded text-[#124E96] shrink-0" />
+                      <span class="truncate">Bunyi Notifikasi Gagal / Error</span>
+                    </label>
+                    <button type="button" onclick="previewUiSound('soundNotifyError')" class="px-2 py-0.5 rounded-md bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[#124E96] text-[10px] font-bold shrink-0">Tes</button>
+                  </div>
+
                   <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200/80 sm:col-span-2">
                     <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-semibold min-w-0">
                       <input id="fx-sound-logout" type="checkbox" checked onchange="onUiEffectsInputChange()" class="rounded text-[#124E96] shrink-0" />
@@ -6639,9 +6655,78 @@
       }
     }, true);
 
+    function playNotifySuccessSound(forcePreview = false) {
+      try {
+        if (!forcePreview && (Date.now() - _lastMajorSoundAt) < 400) return;
+        const volScale = getEffectiveSoundGain('soundNotifySuccess', forcePreview);
+        if (volScale <= 0) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!_medikaAudioCtx) _medikaAudioCtx = new AudioCtx();
+        if (_medikaAudioCtx.state === 'suspended') {
+          _medikaAudioCtx.resume().catch(() => {});
+        }
+        const now = _medikaAudioCtx.currentTime;
+        const notes = [
+          { freq: 783.99, start: 0.00, dur: 0.11, peak: 0.095 * volScale, type: 'sine' },     // G5
+          { freq: 1046.50, start: 0.075, dur: 0.22, peak: 0.11 * volScale, type: 'triangle' } // C6
+        ];
+        notes.forEach(n => {
+          const osc = _medikaAudioCtx.createOscillator();
+          const gain = _medikaAudioCtx.createGain();
+          osc.type = n.type;
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          gain.gain.setValueAtTime(0.0008, now + n.start);
+          gain.gain.linearRampToValueAtTime(Math.max(0.0015, n.peak), now + n.start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + n.start + n.dur);
+          osc.connect(gain);
+          gain.connect(_medikaAudioCtx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.025);
+        });
+      } catch (e) {}
+    }
+
+    function playNotifyErrorSound(forcePreview = false) {
+      try {
+        if (!forcePreview && (Date.now() - _lastMajorSoundAt) < 400) return;
+        const volScale = getEffectiveSoundGain('soundNotifyError', forcePreview);
+        if (volScale <= 0) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!_medikaAudioCtx) _medikaAudioCtx = new AudioCtx();
+        if (_medikaAudioCtx.state === 'suspended') {
+          _medikaAudioCtx.resume().catch(() => {});
+        }
+        const now = _medikaAudioCtx.currentTime;
+        const notes = [
+          { freq: 330.00, start: 0.00, dur: 0.12, peak: 0.095 * volScale, type: 'triangle' }, // E4
+          { freq: 246.94, start: 0.10, dur: 0.18, peak: 0.105 * volScale, type: 'triangle' }  // B3
+        ];
+        notes.forEach(n => {
+          const osc = _medikaAudioCtx.createOscillator();
+          const gain = _medikaAudioCtx.createGain();
+          osc.type = n.type;
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          gain.gain.setValueAtTime(0.0008, now + n.start);
+          gain.gain.linearRampToValueAtTime(Math.max(0.0015, n.peak), now + n.start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + n.start + n.dur);
+          osc.connect(gain);
+          gain.connect(_medikaAudioCtx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.025);
+        });
+      } catch (e) {}
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       if (!container) return;
+      if (type === 'success') {
+        playNotifySuccessSound(false);
+      } else if (type === 'error' || type === 'warning') {
+        playNotifyErrorSound(false);
+      }
       const colors = {
         success: 'bg-emerald-700 text-white',
         error: 'bg-rose-700 text-white',
@@ -7132,6 +7217,8 @@
         soundPayment: true,
         soundLoginSuccess: true,
         soundLoginError: true,
+        soundNotifySuccess: true,
+        soundNotifyError: true,
         soundLogout: true,
         animMenuClick: true,
         animTabTransition: true,
@@ -7172,10 +7259,12 @@
     }
 
     let _medikaAudioCtx = null;
+    let _lastMajorSoundAt = 0;
     function playCashRegisterSound(forcePreview = false) {
       try {
         const volScale = getEffectiveSoundGain('soundPayment', forcePreview);
         if (volScale <= 0) return;
+        if (!forcePreview) _lastMajorSoundAt = Date.now();
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         if (!_medikaAudioCtx) _medikaAudioCtx = new AudioCtx();
@@ -7251,6 +7340,7 @@
       try {
         const volScale = getEffectiveSoundGain('soundLoginSuccess', forcePreview);
         if (volScale <= 0) return;
+        if (!forcePreview) _lastMajorSoundAt = Date.now();
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         if (!_medikaAudioCtx) _medikaAudioCtx = new AudioCtx();
@@ -7286,6 +7376,7 @@
       try {
         const volScale = getEffectiveSoundGain('soundLogout', forcePreview);
         if (volScale <= 0) return;
+        if (!forcePreview) _lastMajorSoundAt = Date.now();
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         if (!_medikaAudioCtx) _medikaAudioCtx = new AudioCtx();
@@ -7321,6 +7412,7 @@
       try {
         const volScale = getEffectiveSoundGain('soundLoginError', forcePreview);
         if (volScale <= 0) return;
+        if (!forcePreview) _lastMajorSoundAt = Date.now();
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         if (!_medikaAudioCtx) _medikaAudioCtx = new AudioCtx();
@@ -18301,6 +18393,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       setChk('fx-sound-payment', fx.soundPayment);
       setChk('fx-sound-login-ok', fx.soundLoginSuccess);
       setChk('fx-sound-login-err', fx.soundLoginError);
+      setChk('fx-sound-notify-ok', fx.soundNotifySuccess);
+      setChk('fx-sound-notify-err', fx.soundNotifyError);
       setChk('fx-sound-logout', fx.soundLogout);
 
       setChk('fx-anim-enabled', fx.animEnabled);
@@ -18333,6 +18427,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         soundPayment: getChk('fx-sound-payment', true),
         soundLoginSuccess: getChk('fx-sound-login-ok', true),
         soundLoginError: getChk('fx-sound-login-err', true),
+        soundNotifySuccess: getChk('fx-sound-notify-ok', true),
+        soundNotifyError: getChk('fx-sound-notify-err', true),
         soundLogout: getChk('fx-sound-logout', true),
         animMenuClick: getChk('fx-anim-menu', true),
         animTabTransition: getChk('fx-anim-tab', true),
@@ -18402,6 +18498,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       else if (soundKey === 'soundPayment') playCashRegisterSound(true);
       else if (soundKey === 'soundLoginSuccess') playLoginSuccessSound(true);
       else if (soundKey === 'soundLoginError') playLoginErrorSound(true);
+      else if (soundKey === 'soundNotifySuccess') playNotifySuccessSound(true);
+      else if (soundKey === 'soundNotifyError') playNotifyErrorSound(true);
       else if (soundKey === 'soundLogout') playLogoutSound(true);
     }
 
