@@ -1780,39 +1780,41 @@
             </div>
 
             <div class="space-y-3.5">
-              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
-                <label class="text-xs font-semibold text-slate-700">Satuan Terbesar <span class="text-rose-600">*</span></label>
-                <div class="sm:col-span-2">
-                  <input id="md-largest-unit" list="md-largest-unit-datalist" type="text" required value="BOX"
-                    oninput="updateConversionPreview()" placeholder="Pilih atau ketik manual (mis. BOX, Roll)..."
-                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-medium outline-none focus:border-[#124E96]" />
-                  <datalist id="md-largest-unit-datalist">
-                    <option value="BOX"></option>
-                    <option value="Botol"></option>
-                    <option value="KIT"></option>
-                    <option value="Strip"></option>
-                    <option value="Tube"></option>
-                    <option value="Roll"></option>
-                    <option value="Pcs"></option>
-                  </datalist>
+              <div class="grid grid-cols-1 sm:grid-cols-3 items-start gap-2">
+                <label class="text-xs font-semibold text-slate-700 sm:pt-2">Satuan Terbesar <span class="text-rose-600">*</span></label>
+                <div class="sm:col-span-2 space-y-1.5">
+                  <div class="flex items-center gap-1.5">
+                    <select id="md-largest-unit" onchange="onMasterUnitSelectChange('largest')" required class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
+                      <option value="">-- Pilih Satuan Terbesar --</option>
+                    </select>
+                    <button type="button" onclick="openUnitManagerModal('largest', true)" title="Tambah satuan terbesar baru"
+                      class="px-3 py-2 rounded-xl bg-[#E6F4EA] hover:bg-[#7FD486]/50 border border-[#7FD486]/60 text-[#124E96] text-[11px] font-bold shrink-0 transition-colors">
+                      + Satuan
+                    </button>
+                    <button type="button" onclick="openUnitManagerModal('largest', false)" title="Kelola, edit, atau hapus satuan terbesar"
+                      class="px-2.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-[11px] font-bold shrink-0 transition-colors inline-flex items-center gap-1">
+                      <i data-lucide="sliders-horizontal" class="w-3 h-3"></i> Kelola
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
-                <label class="text-xs font-semibold text-slate-700">Satuan Terkecil <span class="text-rose-600">*</span></label>
-                <div class="sm:col-span-2">
-                  <input id="md-smallest-unit" list="md-smallest-unit-datalist" type="text" required value="Strip"
-                    oninput="updateConversionPreview()" placeholder="Pilih atau ketik manual (mis. Strip, Roll, Pcs)..."
-                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-medium outline-none focus:border-[#124E96]" />
-                  <datalist id="md-smallest-unit-datalist">
-                    <option value="Strip"></option>
-                    <option value="Tablet"></option>
-                    <option value="Kapsul"></option>
-                    <option value="Botol"></option>
-                    <option value="Tube"></option>
-                    <option value="Roll"></option>
-                    <option value="Pcs"></option>
-                  </datalist>
+              <div class="grid grid-cols-1 sm:grid-cols-3 items-start gap-2">
+                <label class="text-xs font-semibold text-slate-700 sm:pt-2">Satuan Terkecil <span class="text-rose-600">*</span></label>
+                <div class="sm:col-span-2 space-y-1.5">
+                  <div class="flex items-center gap-1.5">
+                    <select id="md-smallest-unit" onchange="onMasterUnitSelectChange('smallest')" required class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
+                      <option value="">-- Pilih Satuan Terkecil --</option>
+                    </select>
+                    <button type="button" onclick="openUnitManagerModal('smallest', true)" title="Tambah satuan terkecil baru"
+                      class="px-3 py-2 rounded-xl bg-[#E6F4EA] hover:bg-[#7FD486]/50 border border-[#7FD486]/60 text-[#124E96] text-[11px] font-bold shrink-0 transition-colors">
+                      + Satuan
+                    </button>
+                    <button type="button" onclick="openUnitManagerModal('smallest', false)" title="Kelola, edit, atau hapus satuan terkecil"
+                      class="px-2.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-[11px] font-bold shrink-0 transition-colors inline-flex items-center gap-1">
+                      <i data-lucide="sliders-horizontal" class="w-3 h-3"></i> Kelola
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -5608,6 +5610,46 @@
       <div id="signa-presets-list" class="flex-1 overflow-y-auto custom-scroll divide-y divide-slate-100 border border-slate-200 rounded-2xl"></div>
       <div class="flex justify-end pt-2 border-t border-slate-100">
         <button type="button" onclick="closeSignaPresetsModal()" class="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Satuan Barang (Terbesar / Terkecil) -->
+  <div id="unit-manager-modal" onclick="if(event.target===this) closeUnitManagerModal()" class="hidden fixed inset-0 z-[65] bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full border border-[#D5E5F4] shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-6 pt-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-4">
+        <div>
+          <h3 id="unit-modal-title" class="text-lg font-extrabold text-[#124E96] tracking-tight">Kelola Satuan Barang</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Edit nama satuan (otomatis memperbarui data barang) atau hapus satuan yang tidak terpakai.</p>
+        </div>
+        <button type="button" onclick="closeUnitManagerModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-6 py-4 bg-white border-b border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="relative flex-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="unit-modal-search" type="search" oninput="renderUnitManagerModalList()" placeholder="Cari satuan..."
+            class="w-full pl-10 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 outline-none focus:border-[#124E96] focus:ring-2 focus:ring-[#7FD486]/35 transition-all" />
+        </div>
+        <div class="flex items-center gap-2 sm:w-[270px]">
+          <input id="unit-modal-new-input" type="text" placeholder="Satuan baru..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault(); addUnitFromModal();}"
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:border-[#124E96] focus:ring-2 focus:ring-[#7FD486]/35" />
+          <button type="button" onclick="addUnitFromModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 shadow-2xs transition-colors">
+            + Tambah
+          </button>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 overflow-y-auto custom-scroll flex-1">
+        <div id="unit-modal-list" class="border border-slate-200 rounded-2xl divide-y divide-slate-100 overflow-hidden bg-white"></div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between gap-3">
+        <span id="unit-modal-count" class="text-xs font-semibold text-slate-500">0 Satuan</span>
+        <button type="button" onclick="closeUnitManagerModal()" class="px-5 py-2 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold shadow-2xs transition-colors">Selesai</button>
       </div>
     </div>
   </div>
@@ -9548,8 +9590,15 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       DEFAULT_PRODUCT_CATEGORIES.forEach(c => {
         if (!deletedSet.has(c.value.toLowerCase())) map.set(c.value.toLowerCase(), c);
       });
+      const customList = Array.isArray(settings?.customCategories) ? settings.customCategories : [];
+      customList.forEach(raw => {
+        const clean = String(raw || '').trim();
+        if (!clean || clean === '__ADD_NEW__') return;
+        const key = clean.toLowerCase();
+        if (deletedSet.has(key)) return;
+        map.set(key, { value: clean, label: clean });
+      });
       const extras = [
-        ...(Array.isArray(settings?.customCategories) ? settings.customCategories : []),
         ...(Array.isArray(masterItems) ? masterItems.map(m => m?.drugClass || m?.subCategory) : []),
         ...(Array.isArray(inventory) ? inventory.map(m => m?.category) : [])
       ];
@@ -9731,7 +9780,8 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
 
       let updatedCount = 0;
       masterItems.forEach(m => {
-        if (String(m.drugClass || '').trim().toLowerCase() === oldName.toLowerCase()) {
+        const curCat = String(m.drugClass || m.subCategory || '').trim();
+        if (curCat.toLowerCase() === oldName.toLowerCase()) {
           m.drugClass = newName;
           m.subCategory = newName;
           updatedCount++;
@@ -9750,6 +9800,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       populateAllCategoryDropdowns(newName);
       renderCategoryManagerModalList();
       renderMasterDataTable();
+      if (typeof renderInventoryTable === 'function') renderInventoryTable();
       showToast(`Kategori "${oldName}" diubah menjadi "${newName}" (${updatedCount} barang diperbarui).`, 'success');
     }
 
@@ -9875,10 +9926,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       if (convEl) convEl.value = 10;
       const statusEl = document.getElementById('md-status');
       if (statusEl) statusEl.value = 'Aktif';
-      const bigEl = document.getElementById('md-largest-unit');
-      if (bigEl) bigEl.value = 'BOX';
-      const smallEl = document.getElementById('md-smallest-unit');
-      if (smallEl) smallEl.value = 'Strip';
+      refreshMasterUnitDatalists('Box', 'Strip');
       updateConversionPreview();
     }
 
@@ -9957,8 +10005,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       document.getElementById('md-manufacturer').value = item.manufacturer || '';
       populateAllCategoryDropdowns(item.drugClass || item.subCategory || 'Bebas');
       document.getElementById('md-status').value = item.status || 'Aktif';
-      document.getElementById('md-largest-unit').value = item.largestUnit || 'BOX';
-      document.getElementById('md-smallest-unit').value = item.smallestUnit || 'Strip';
+      refreshMasterUnitDatalists(item.largestUnit || 'BOX', item.smallestUnit || 'Strip');
       document.getElementById('md-conversion').value = item.conversion || 1;
       updateConversionPreview();
       document.getElementById('master-data-form')?.scrollIntoView({ behavior: 'smooth' });
@@ -9981,23 +10028,290 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       showToast('Produk & seluruh riwayat terkait di semua menu berhasil dihapus otomatis dari database.', 'info');
     }
 
-    function refreshMasterUnitDatalists() {
-      const baseBig = ['BOX', 'Botol', 'KIT', 'Strip', 'Tube', 'Roll', 'Pcs'];
-      const baseSmall = ['Strip', 'Tablet', 'Kapsul', 'Botol', 'Tube', 'Roll', 'Pcs'];
-      const bigSet = new Set(baseBig);
-      const smallSet = new Set(baseSmall);
-      masterItems.forEach(item => {
-        if (item.largestUnit) bigSet.add(item.largestUnit.trim());
-        if (item.smallestUnit) smallSet.add(item.smallestUnit.trim());
+    const DEFAULT_LARGEST_UNITS = ['Box', 'Botol', 'Kit', 'Strip', 'Tube', 'Roll', 'Pcs'];
+    const DEFAULT_SMALLEST_UNITS = ['Strip', 'Tablet', 'Kapsul', 'Botol', 'Tube', 'Roll', 'Pcs'];
+
+    let activeUnitManagerType = 'largest';
+    let editingUnitValue = null;
+
+    function getAllMasterUnits(type = 'largest') {
+      const isLargest = type === 'largest';
+      const defaults = isLargest ? DEFAULT_LARGEST_UNITS : DEFAULT_SMALLEST_UNITS;
+      const customKey = isLargest ? 'customLargestUnits' : 'customSmallestUnits';
+      const deletedKey = isLargest ? 'deletedLargestUnits' : 'deletedSmallestUnits';
+      const deletedSet = new Set(
+        (Array.isArray(settings?.[deletedKey]) ? settings[deletedKey] : []).map(s => String(s || '').trim().toLowerCase())
+      );
+      const map = new Map();
+      defaults.forEach(u => {
+        const clean = String(u || '').trim();
+        if (clean && !deletedSet.has(clean.toLowerCase())) map.set(clean.toLowerCase(), clean);
       });
-      const bigDl = document.getElementById('md-largest-unit-datalist');
-      if (bigDl) {
-        bigDl.innerHTML = Array.from(bigSet).map(u => `<option value="${u.replace(/"/g, '&quot;')}"></option>`).join('');
+      const customUnits = Array.isArray(settings?.[customKey]) ? settings[customKey] : [];
+      customUnits.forEach(raw => {
+        const clean = String(raw || '').trim();
+        if (!clean || clean === '__ADD_NEW__') return;
+        const key = clean.toLowerCase();
+        if (deletedSet.has(key)) return;
+        map.set(key, clean);
+      });
+      const extras = Array.isArray(masterItems) ? masterItems.map(m => isLargest ? m?.largestUnit : m?.smallestUnit) : [];
+      extras.forEach(raw => {
+        const clean = String(raw || '').trim();
+        if (!clean || clean === '__ADD_NEW__') return;
+        const key = clean.toLowerCase();
+        if (deletedSet.has(key)) return;
+        if (!map.has(key)) map.set(key, clean);
+      });
+      return Array.from(map.values());
+    }
+
+    function populateUnitSelect(type = 'largest', selectedVal = null) {
+      const isLargest = type === 'largest';
+      const el = document.getElementById(isLargest ? 'md-largest-unit' : 'md-smallest-unit');
+      if (!el) return;
+      const currentVal = selectedVal !== null ? String(selectedVal || '').trim() : String(el.value || '').trim();
+      const units = getAllMasterUnits(type);
+      const placeholder = isLargest ? '-- Pilih Satuan Terbesar --' : '-- Pilih Satuan Terkecil --';
+      let opts = `<option value="">${placeholder}</option>`;
+      let foundSelected = false;
+      units.forEach(u => {
+        const isSel = currentVal && u.toLowerCase() === currentVal.toLowerCase();
+        if (isSel) foundSelected = true;
+        opts += `<option value="${escapeHtml(u)}" ${isSel ? 'selected' : ''}>${escapeHtml(u)}</option>`;
+      });
+      if (currentVal && currentVal !== '__ADD_NEW__' && !foundSelected) {
+        opts += `<option value="${escapeHtml(currentVal)}" selected>${escapeHtml(currentVal)}</option>`;
       }
-      const smallDl = document.getElementById('md-smallest-unit-datalist');
-      if (smallDl) {
-        smallDl.innerHTML = Array.from(smallSet).map(u => `<option value="${u.replace(/"/g, '&quot;')}"></option>`).join('');
+      el.innerHTML = opts;
+      if (currentVal && currentVal !== '__ADD_NEW__') {
+        const matched = units.find(u => u.toLowerCase() === currentVal.toLowerCase());
+        el.value = matched || currentVal;
       }
+    }
+
+    function refreshMasterUnitDatalists(selectedLargest = null, selectedSmallest = null) {
+      populateUnitSelect('largest', selectedLargest);
+      populateUnitSelect('smallest', selectedSmallest);
+    }
+
+    function onMasterUnitSelectChange(type) {
+      updateConversionPreview();
+    }
+
+    function openUnitManagerModal(type = 'largest', focusNewInput = false) {
+      activeUnitManagerType = type === 'smallest' ? 'smallest' : 'largest';
+      editingUnitValue = null;
+      const modal = document.getElementById('unit-manager-modal');
+      if (!modal) return;
+      const titleEl = document.getElementById('unit-modal-title');
+      if (titleEl) {
+        titleEl.textContent = activeUnitManagerType === 'largest'
+          ? 'Kelola Satuan Terbesar'
+          : 'Kelola Satuan Terkecil';
+      }
+      const searchEl = document.getElementById('unit-modal-search');
+      if (searchEl) searchEl.value = '';
+      const newInp = document.getElementById('unit-modal-new-input');
+      if (newInp) {
+        newInp.value = '';
+        newInp.placeholder = activeUnitManagerType === 'largest'
+          ? 'Satuan terbesar baru (mis. Dus)...'
+          : 'Satuan terkecil baru (mis. Sachet)...';
+      }
+      modal.classList.remove('hidden');
+      renderUnitManagerModalList();
+      if (focusNewInput) {
+        setTimeout(() => document.getElementById('unit-modal-new-input')?.focus(), 60);
+      }
+    }
+
+    function closeUnitManagerModal() {
+      editingUnitValue = null;
+      document.getElementById('unit-manager-modal')?.classList.add('hidden');
+    }
+
+    function renderUnitManagerModalList() {
+      const listEl = document.getElementById('unit-modal-list');
+      const countEl = document.getElementById('unit-modal-count');
+      if (!listEl) return;
+
+      const isLargest = activeUnitManagerType === 'largest';
+      const allUnits = getAllMasterUnits(activeUnitManagerType);
+      const q = (document.getElementById('unit-modal-search')?.value || '').trim().toLowerCase();
+      const filtered = allUnits.filter(u => !q || u.toLowerCase().includes(q));
+
+      if (countEl) {
+        countEl.textContent = `${filtered.length} dari ${allUnits.length} Satuan`;
+      }
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Tidak ada satuan yang sesuai.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((u) => {
+        const usageCount = (Array.isArray(masterItems) ? masterItems : []).filter(
+          m => String((isLargest ? m.largestUnit : m.smallestUnit) || '').trim().toLowerCase() === u.toLowerCase()
+        ).length;
+        const safeValJs = u.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const isEditing = editingUnitValue !== null && editingUnitValue.toLowerCase() === u.toLowerCase();
+
+        if (isEditing) {
+          return `
+            <div class="px-4 py-3 bg-[#F8FBFF] flex items-center justify-between gap-2.5">
+              <input id="unit-modal-edit-input" type="text" value="${escapeHtml(u)}"
+                onkeydown="if(event.key==='Enter'){event.preventDefault(); saveInlineEditUnit('${safeValJs}');} else if(event.key==='Escape'){cancelInlineEditUnit();}"
+                class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-[#124E96] bg-white text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-[#7FD486]/40" />
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="saveInlineEditUnit('${safeValJs}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Simpan</button>
+                <button type="button" onclick="cancelInlineEditUnit()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-semibold">Batal</button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(u)}</p>
+              <p class="text-[10.5px] text-slate-400">${usageCount > 0 ? `Dipakai di ${usageCount} barang` : 'Belum dipakai di master barang'}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="startInlineEditUnit('${safeValJs}')" class="px-3 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[#124E96] text-[11px] font-bold transition-colors">Edit</button>
+              <button type="button" onclick="deleteUnitFromModal('${safeValJs}')" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition-colors">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addUnitFromModal() {
+      const inp = document.getElementById('unit-modal-new-input');
+      const val = (inp?.value || '').trim();
+      if (!val) {
+        showToast('Masukkan nama satuan baru terlebih dahulu.', 'error');
+        inp?.focus();
+        return;
+      }
+      const isLargest = activeUnitManagerType === 'largest';
+      const customKey = isLargest ? 'customLargestUnits' : 'customSmallestUnits';
+      const deletedKey = isLargest ? 'deletedLargestUnits' : 'deletedSmallestUnits';
+
+      if (!Array.isArray(settings[customKey])) settings[customKey] = [];
+      if (!Array.isArray(settings[deletedKey])) settings[deletedKey] = [];
+
+      settings[deletedKey] = settings[deletedKey].filter(u => String(u || '').trim().toLowerCase() !== val.toLowerCase());
+      const existing = getAllMasterUnits(activeUnitManagerType).find(u => u.toLowerCase() === val.toLowerCase());
+      if (!existing) {
+        settings[customKey].push(val);
+      }
+      saveState(STORAGE_KEYS.SETTINGS, settings);
+      populateUnitSelect(activeUnitManagerType, existing || val);
+      updateConversionPreview();
+      if (inp) inp.value = '';
+      renderUnitManagerModalList();
+      showToast(`Satuan "${existing || val}" berhasil ditambahkan.`, 'success');
+    }
+
+    function startInlineEditUnit(oldVal) {
+      editingUnitValue = oldVal;
+      renderUnitManagerModalList();
+      setTimeout(() => {
+        const el = document.getElementById('unit-modal-edit-input');
+        if (el) { el.focus(); el.select(); }
+      }, 30);
+    }
+
+    function cancelInlineEditUnit() {
+      editingUnitValue = null;
+      renderUnitManagerModalList();
+    }
+
+    function saveInlineEditUnit(oldVal) {
+      const inp = document.getElementById('unit-modal-edit-input');
+      const newVal = (inp?.value || '').trim();
+      if (!newVal) {
+        showToast('Nama satuan tidak boleh kosong.', 'error');
+        return;
+      }
+      if (newVal === oldVal) {
+        editingUnitValue = null;
+        renderUnitManagerModalList();
+        return;
+      }
+
+      const isLargest = activeUnitManagerType === 'largest';
+      const customKey = isLargest ? 'customLargestUnits' : 'customSmallestUnits';
+      const deletedKey = isLargest ? 'deletedLargestUnits' : 'deletedSmallestUnits';
+      if (!Array.isArray(settings[customKey])) settings[customKey] = [];
+      if (!Array.isArray(settings[deletedKey])) settings[deletedKey] = [];
+
+      settings[customKey] = settings[customKey].filter(u => String(u || '').trim().toLowerCase() !== oldVal.toLowerCase());
+      if (!settings[customKey].some(u => String(u || '').trim().toLowerCase() === newVal.toLowerCase())) {
+        settings[customKey].push(newVal);
+      }
+      const defaults = isLargest ? DEFAULT_LARGEST_UNITS : DEFAULT_SMALLEST_UNITS;
+      if (defaults.some(u => u.toLowerCase() === oldVal.toLowerCase()) && !settings[deletedKey].some(u => String(u || '').trim().toLowerCase() === oldVal.toLowerCase())) {
+        settings[deletedKey].push(oldVal);
+      }
+      settings[deletedKey] = settings[deletedKey].filter(u => String(u || '').trim().toLowerCase() !== newVal.toLowerCase());
+      saveState(STORAGE_KEYS.SETTINGS, settings);
+
+      let masterChanged = false;
+      masterItems.forEach(m => {
+        const cur = String((isLargest ? m.largestUnit : m.smallestUnit) || '').trim();
+        if (cur.toLowerCase() === oldVal.toLowerCase()) {
+          if (isLargest) m.largestUnit = newVal;
+          else m.smallestUnit = newVal;
+          masterChanged = true;
+        }
+      });
+      if (masterChanged) saveState(STORAGE_KEYS.MASTER_ITEMS, masterItems);
+
+      if (!isLargest) {
+        let invChanged = false;
+        inventory.forEach(m => {
+          if (String(m.unit || '').trim().toLowerCase() === oldVal.toLowerCase()) {
+            m.unit = newVal;
+            invChanged = true;
+          }
+        });
+        if (invChanged) saveState(STORAGE_KEYS.INVENTORY, inventory);
+      }
+
+      editingUnitValue = null;
+      populateUnitSelect(activeUnitManagerType, newVal);
+      updateConversionPreview();
+      renderUnitManagerModalList();
+      renderMasterDataTable();
+      if (typeof renderInventoryTable === 'function') renderInventoryTable();
+      showToast(`Satuan "${oldVal}" berhasil diubah menjadi "${newVal}".`, 'success');
+    }
+
+    function deleteUnitFromModal(val) {
+      const isLargest = activeUnitManagerType === 'largest';
+      const usageCount = (Array.isArray(masterItems) ? masterItems : []).filter(
+        m => String((isLargest ? m.largestUnit : m.smallestUnit) || '').trim().toLowerCase() === val.toLowerCase()
+      ).length;
+      if (usageCount > 0) {
+        showToast(`Satuan "${val}" sedang dipakai di ${usageCount} barang. Edit atau pindahkan dulu sebelum menghapus.`, 'error');
+        return;
+      }
+
+      const customKey = isLargest ? 'customLargestUnits' : 'customSmallestUnits';
+      const deletedKey = isLargest ? 'deletedLargestUnits' : 'deletedSmallestUnits';
+      if (!Array.isArray(settings[customKey])) settings[customKey] = [];
+      if (!Array.isArray(settings[deletedKey])) settings[deletedKey] = [];
+
+      settings[customKey] = settings[customKey].filter(u => String(u || '').trim().toLowerCase() !== val.toLowerCase());
+      if (!settings[deletedKey].some(u => String(u || '').trim().toLowerCase() === val.toLowerCase())) {
+        settings[deletedKey].push(val);
+      }
+      saveState(STORAGE_KEYS.SETTINGS, settings);
+      populateUnitSelect(activeUnitManagerType);
+      updateConversionPreview();
+      renderUnitManagerModalList();
+      showToast(`Satuan "${val}" berhasil dihapus.`, 'info');
     }
 
     function renderMasterDataTable() {
