@@ -42,14 +42,25 @@
     .custom-scroll::-webkit-scrollbar { width: 8px; height: 10px; }
     .md-table-scroll {
       max-height: 540px;
-      overflow-x: scroll;
+      overflow-x: auto;
       overflow-y: auto;
-      scrollbar-gutter: stable both-edges;
+    }
+    .md-table-scroll table {
+      border-collapse: separate;
+      border-spacing: 0;
     }
     .md-table-scroll thead th {
       position: sticky;
       top: 0;
       z-index: 15;
+      border: none;
+      box-shadow: 1px 0 0 0 #475569, -1px 0 0 0 #475569;
+    }
+    .md-table-scroll thead th:first-child {
+      box-shadow: 1px 0 0 0 #475569;
+    }
+    .md-table-scroll thead th:last-child {
+      box-shadow: -1px 0 0 0 #475569;
     }
     .custom-scroll::-webkit-scrollbar-track { background: #E8F1F8; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #B0C9E2; border-radius: 9999px; }
@@ -1299,9 +1310,9 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-7 bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
-            <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-8 bg-white rounded-3xl p-5 border border-[#D5E5F4] flex flex-col gap-4 min-h-[680px] lg:h-[calc(100vh-185px)]">
+            <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
               <div class="relative flex-1">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                 <input id="pos-search" type="search" oninput="renderPosCatalog()" placeholder="Cari nama obat atau golongan..."
@@ -1316,10 +1327,10 @@
                 <option value="Alat Kesehatan">Alat Kesehatan</option>
               </select>
             </div>
-            <div id="pos-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[540px] overflow-y-auto custom-scroll pr-1"></div>
+            <div id="pos-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 flex-1 min-h-0 content-start overflow-y-auto custom-scroll pr-1"></div>
           </div>
 
-          <div class="lg:col-span-5 bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4 sticky top-4">
+          <div class="lg:col-span-4 bg-white rounded-3xl p-5 border border-[#D5E5F4] flex flex-col justify-between space-y-4 min-h-[680px] lg:min-h-[calc(100vh-185px)]">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                 <i data-lucide="shopping-bag" class="w-4 h-4 text-[#124E96]"></i> Keranjang Transaksi
@@ -1632,48 +1643,85 @@
         </div>
 
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="inv-search" type="search" oninput="renderInventoryTable()" placeholder="Cari nama obat, batch, atau supplier..."
-              class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
-            <select id="inv-category-filter" onchange="renderInventoryTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
-              <option value="ALL">Semua Golongan</option>
-              <option value="Bebas">Bebas</option>
-              <option value="Bebas Terbatas">Bebas Terbatas</option>
-              <option value="Keras">Keras</option>
-              <option value="Psikotropika">Psikotropika</option>
-              <option value="Narkotika">Narkotika</option>
-              <option value="Prekursor">Prekursor</option>
-              <option value="OOT">OOT</option>
-              <option value="Suplemen/Vitamin">Suplemen/Vitamin</option>
-              <option value="Alat Kesehatan">Alat Kesehatan</option>
-            </select>
-            <select id="inv-status-filter" onchange="renderInventoryTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
-              <option value="ALL">Semua Status Stok</option>
-              <option value="SAFE">Stok Aman</option>
-              <option value="LOW">Stok Menipis</option>
-              <option value="NEAR_ED">Mendekati ED (&lt;90 Hari)</option>
-              <option value="EXPIRED">Kedaluwarsa (ED)</option>
-            </select>
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="inv-search" type="search" oninput="renderInventoryTable()" placeholder="Cari nama obat, batch, supplier, pabrik..."
+                  class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#124E96]/70 text-xs outline-none focus:border-[#124E96] bg-white" />
+              </div>
+              <select id="inv-sort-filter" onchange="renderInventoryTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#124E96]/70 text-xs font-bold text-[#124E96] bg-white outline-none focus:border-[#124E96]">
+                <option value="DEFAULT">Urutkan: Default</option>
+                <option value="NAME_ASC">Nama Obat: A &rarr; Z</option>
+                <option value="NAME_DESC">Nama Obat: Z &rarr; A</option>
+                <option value="ED_ASC">Tgl ED: Terdekat &rarr; Terjauh</option>
+                <option value="ED_DESC">Tgl ED: Terjauh &rarr; Terdekat</option>
+                <option value="STOCK_ASC">Stok: Tersedikit &rarr; Terbanyak</option>
+                <option value="STOCK_DESC">Stok: Terbanyak &rarr; Tersedikit</option>
+                <option value="SELL_ASC">Harga Jual: Terendah &rarr; Termahal</option>
+                <option value="SELL_DESC">Harga Jual: Termahal &rarr; Terendah</option>
+                <option value="BUY_ASC">Harga Beli: Terendah &rarr; Termahal</option>
+                <option value="BUY_DESC">Harga Beli: Termahal &rarr; Terendah</option>
+                <option value="MIN_ASC">Perencanaan Stok: Terkecil &rarr; Terbesar</option>
+                <option value="MIN_DESC">Perencanaan Stok: Terbesar &rarr; Terkecil</option>
+              </select>
+              <select id="inv-category-filter" onchange="renderInventoryTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#124E96]/70 text-xs font-medium text-[#124E96] bg-white outline-none focus:border-[#124E96]">
+                <option value="ALL">Semua Golongan</option>
+                <option value="Bebas">Bebas</option>
+                <option value="Bebas Terbatas">Bebas Terbatas</option>
+                <option value="Keras">Keras</option>
+                <option value="Psikotropika">Psikotropika</option>
+                <option value="Narkotika">Narkotika</option>
+                <option value="Prekursor">Prekursor</option>
+                <option value="OOT">OOT</option>
+                <option value="Suplemen/Vitamin">Suplemen/Vitamin</option>
+                <option value="Alat Kesehatan">Alat Kesehatan</option>
+              </select>
+              <select id="inv-status-filter" onchange="renderInventoryTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#124E96]/70 text-xs font-medium text-[#124E96] bg-white outline-none focus:border-[#124E96]">
+                <option value="ALL">Semua Status Stok</option>
+                <option value="SAFE">Stok Aman</option>
+                <option value="LOW">Stok Menipis</option>
+                <option value="NEAR_ED">Mendekati ED (&lt;90 Hari)</option>
+                <option value="EXPIRED">Kedaluwarsa (ED)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
+              <select id="inv-supplier-filter" onchange="renderInventoryTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#124E96]/70 text-xs font-medium text-[#124E96] bg-white outline-none focus:border-[#124E96]">
+                <option value="ALL">Semua Supplier (PBF)</option>
+              </select>
+              <select id="inv-factory-filter" onchange="renderInventoryTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#124E96]/70 text-xs font-medium text-[#124E96] bg-white outline-none focus:border-[#124E96]">
+                <option value="ALL">Semua Pabrik</option>
+              </select>
+              <select id="inv-unit-filter" onchange="renderInventoryTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#124E96]/70 text-xs font-medium text-[#124E96] bg-white outline-none focus:border-[#124E96]">
+                <option value="ALL">Semua Satuan</option>
+              </select>
+              <div class="flex items-center justify-end gap-2">
+                <span id="inv-count-badge" class="px-3 py-2 rounded-xl bg-[#F2F7FC] border border-[#D5E5F4] text-xs font-extrabold text-[#124E96] whitespace-nowrap">0 Item</span>
+                <button type="button" onclick="resetInventoryFilters()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap transition-colors">
+                  Reset Filter
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-2xl">
-            <table class="w-full text-left border-collapse min-w-[1380px]">
+          <div id="inv-table-scroll-container" class="md-table-scroll custom-scroll border border-slate-200 rounded-2xl">
+            <table id="inv-data-table" class="w-full text-left border-collapse min-w-[1260px]">
               <thead>
                 <tr class="bg-slate-600 text-white text-[10.5px] font-bold uppercase tracking-wider">
-                  <th class="py-3 px-3 text-center w-12">NO</th>
-                  <th class="py-3 px-3 min-w-[180px]">NAMA OBAT</th>
-                  <th class="py-3 px-3 text-center">GOLONGAN</th>
-                  <th class="py-3 px-3 text-center">NOMOR BATCH</th>
-                  <th class="py-3 px-3 text-center">TANGGAL ED</th>
-                  <th class="py-3 px-3 min-w-[180px]">SUPPLIER (PBF)</th>
-                  <th class="py-3 px-3 min-w-[150px]">PABRIK</th>
-                  <th class="py-3 px-3 text-right">HARGA BELI</th>
-                  <th class="py-3 px-3 text-right">HARGA JUAL</th>
-                  <th class="py-3 px-3 text-center">STOK TERSEDIA</th>
-                  <th class="py-3 px-3 text-center">SATUAN TERKECIL</th>
-                  <th class="py-3 px-3 text-center">PERENCANAAN STOK PENGADAAN</th>
-                  <th class="py-3 px-3 text-center">STATUS</th>
-                  <th class="py-3 px-3 text-center w-20">AKSI</th>
+                  <th class="py-2.5 px-3 text-center w-12 bg-slate-600">NO</th>
+                  <th class="py-2.5 px-3 min-w-[180px] bg-slate-600">NAMA OBAT</th>
+                  <th class="py-2.5 px-3 text-center bg-slate-600">GOLONGAN</th>
+                  <th class="py-2.5 px-3 text-center bg-slate-600">NOMOR BATCH</th>
+                  <th class="py-2.5 px-3 text-center bg-slate-600">TANGGAL ED</th>
+                  <th class="py-2.5 px-3 min-w-[160px] bg-slate-600">SUPPLIER (PBF)</th>
+                  <th class="py-2.5 px-3 min-w-[140px] bg-slate-600">PABRIK</th>
+                  <th class="py-2.5 px-3 text-right bg-slate-600">HARGA BELI</th>
+                  <th class="py-2.5 px-3 text-right bg-slate-600">HARGA JUAL</th>
+                  <th class="py-2.5 px-3 text-center bg-slate-600">STOK TERSEDIA</th>
+                  <th class="py-2.5 px-3 text-center bg-slate-600">SATUAN TERKECIL</th>
+                  <th class="py-2.5 px-3 text-center bg-slate-600">PERENCANAAN STOK PENGADAAN</th>
+                  <th class="py-2.5 px-3 text-center bg-slate-600">STATUS</th>
+                  <th class="py-2.5 px-3 text-center w-20 bg-slate-600">AKSI</th>
                 </tr>
               </thead>
               <tbody id="inventory-tbody" class="divide-y divide-slate-100 text-xs bg-white"></tbody>
@@ -5216,33 +5264,39 @@
             <div id="med-supplier-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D5E5F4] rounded-xl shadow-xl max-h-48 overflow-y-auto custom-scroll z-30 divide-y divide-slate-100"></div>
           </div>
           <div>
-            <label class="block font-semibold mb-1">Harga Satuan (Rp) *</label>
-            <input id="med-unit-price" type="text" inputmode="numeric" oninput="onMedUnitPriceOrPpnInput()" placeholder="Harga dasar sebelum PPN..." class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right outline-none focus:border-[#124E96]" />
+            <label class="block font-semibold mb-1">Pabrik</label>
+            <input id="med-factory" list="md-factory-datalist" type="text" placeholder="Otomatis dari Master Data / ketik..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none focus:border-[#124E96]" />
           </div>
-          <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-2xl bg-[#F2F7FC]/75 border border-[#D5E5F4]">
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">PPN (%)</label>
-              <input id="med-ppn-pct" type="number" min="0" max="100" step="0.5" value="11" oninput="onMedUnitPriceOrPpnInput()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-center outline-none focus:border-[#124E96]" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block font-semibold text-[#124E96] mb-1">Harga Beli (Harga Satuan + PPN) *</label>
-              <input id="med-buy-price" type="text" inputmode="numeric" required oninput="onMedBuyPriceInput()" placeholder="Otomatis: Satuan + PPN" class="currency-input w-full px-3 py-2 rounded-xl border border-[#D5E5F4] bg-white font-extrabold text-right text-[#124E96] outline-none focus:border-[#124E96]" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Keuntungan (%)</label>
-              <input id="med-margin-pct" type="number" min="0" max="500" step="0.5" value="10" oninput="onMedMarginPctInput()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-center text-emerald-700 outline-none focus:border-[#124E96]" />
-            </div>
-            <div class="sm:col-span-2">
-              <div class="flex items-center justify-between mb-1">
-                <label class="font-semibold text-emerald-800">Harga Jual (Harga Beli + Keuntungan) *</label>
-                <button type="button" onclick="autoCalculateSellPriceFromMargin(true)" id="med-apply-margin-btn" class="text-[10px] font-bold text-[#124E96] hover:underline">Hitung Ulang</button>
-              </div>
-              <input id="med-sell-price" type="text" inputmode="numeric" required oninput="onMedSellPriceInput()" placeholder="Otomatis: Harga Beli + Keuntungan" class="currency-input w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white font-extrabold text-right text-emerald-700 outline-none focus:border-emerald-600" />
-            </div>
-            <div class="sm:col-span-3 text-[10.5px] text-slate-500 flex flex-wrap items-center justify-between gap-1 pt-0.5 border-t border-[#D5E5F4]/80">
-              <span>Rumus: <strong>Harga Beli</strong> = Harga Satuan + PPN • <strong>Harga Jual</strong> = Harga Beli + Keuntungan</span>
-            </div>
+          <div>
+            <label class="block font-semibold mb-1">Harga Satuan (Rp)</label>
+            <input id="med-unit-price" type="text" inputmode="numeric" oninput="onMedUnitPriceOrPpnInput()" placeholder="0"
+              class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right text-[#124E96] outline-none focus:border-[#124E96]" />
           </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-semibold">PPN (%)</label>
+              <span class="text-[10px] font-semibold text-slate-400">Default Pengaturan</span>
+            </div>
+            <input id="med-ppn-pct" type="number" min="0" max="100" step="0.5" value="11" oninput="onMedUnitPriceOrPpnInput()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right text-[#124E96] outline-none focus:border-[#124E96]" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Harga Beli (Rp) *</label>
+            <input id="med-buy-price" type="text" inputmode="numeric" required oninput="onMedBuyPriceInput()" placeholder="0"
+              class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right text-[#124E96] outline-none focus:border-[#124E96]" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-semibold">Harga Jual (Rp) *</label>
+              <button type="button" onclick="autoCalculateSellPriceFromMargin(true)" id="med-apply-margin-btn" class="text-[10px] font-bold text-[#124E96] hover:underline">+ Margin 25%</button>
+            </div>
+            <input id="med-sell-price" type="text" inputmode="numeric" required oninput="onMedSellPriceInput()" placeholder="0"
+              class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right text-[#124E96] outline-none focus:border-[#124E96]" />
+          </div>
+          <p class="sm:col-span-2 text-[10.5px] text-slate-500 leading-relaxed -mt-1">
+            Rumus otomatis: <strong class="text-slate-700">Harga Beli = Harga Satuan + PPN</strong>, lalu <strong class="text-slate-700">Harga Jual = Harga Beli + Keuntungan (Margin)</strong>. Semua kolom tetap dapat diubah manual.
+          </p>
           <div>
             <label class="block font-semibold mb-1">Stok Tersedia *</label>
             <input id="med-stock" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
@@ -8866,23 +8920,111 @@ function renderDashboardCharts() {
     window.addEventListener('beforeprint', preparePrintRepeatingKop);
 
     // ==================== INVENTARIS & STOK OBAT ====================
+    function populateInventoryFilterOptions() {
+      const supSel = document.getElementById('inv-supplier-filter');
+      const facSel = document.getElementById('inv-factory-filter');
+      const unitSel = document.getElementById('inv-unit-filter');
+      if (!supSel || !facSel || !unitSel) return;
+
+      const curSup = supSel.value || 'ALL';
+      const curFac = facSel.value || 'ALL';
+      const curUnit = unitSel.value || 'ALL';
+
+      const supSet = new Set();
+      const facSet = new Set();
+      const unitSet = new Set();
+
+      inventory.forEach(m => {
+        const linkedMaster = masterItems.find(x => (m.masterId && x.id === m.masterId) || (x.name || '').toLowerCase() === (m.name || '').toLowerCase());
+        const s = (m.supplier || (linkedMaster ? linkedMaster.manufacturer : '') || '').trim();
+        const f = (m.factory || (linkedMaster ? linkedMaster.factory : '') || '').trim();
+        const u = (m.unit || (linkedMaster ? linkedMaster.smallestUnit : '') || '').trim();
+        if (s) supSet.add(s);
+        if (f) facSet.add(f);
+        if (u) unitSet.add(u);
+      });
+
+      const supList = Array.from(supSet).sort((a, b) => a.localeCompare(b));
+      const facList = Array.from(facSet).sort((a, b) => a.localeCompare(b));
+      const unitList = Array.from(unitSet).sort((a, b) => a.localeCompare(b));
+
+      supSel.innerHTML = `<option value="ALL">Semua Supplier (PBF)</option>` + supList.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      facSel.innerHTML = `<option value="ALL">Semua Pabrik</option>` + facList.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      unitSel.innerHTML = `<option value="ALL">Semua Satuan</option>` + unitList.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+
+      if (curSup !== 'ALL' && supSet.has(curSup)) supSel.value = curSup;
+      if (curFac !== 'ALL' && facSet.has(curFac)) facSel.value = curFac;
+      if (curUnit !== 'ALL' && unitSet.has(curUnit)) unitSel.value = curUnit;
+    }
+
+    function resetInventoryFilters() {
+      const ids = {
+        'inv-search': '',
+        'inv-sort-filter': 'DEFAULT',
+        'inv-category-filter': 'ALL',
+        'inv-status-filter': 'ALL',
+        'inv-supplier-filter': 'ALL',
+        'inv-factory-filter': 'ALL',
+        'inv-unit-filter': 'ALL'
+      };
+      Object.entries(ids).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      });
+      renderInventoryTable();
+    }
+
     function renderInventoryTable() {
+      populateInventoryFilterOptions();
       const q = (document.getElementById('inv-search')?.value || '').toLowerCase();
+      const sortMode = document.getElementById('inv-sort-filter')?.value || 'DEFAULT';
       const cat = document.getElementById('inv-category-filter')?.value || 'ALL';
       const statusFilter = document.getElementById('inv-status-filter')?.value || 'ALL';
+      const supFilter = document.getElementById('inv-supplier-filter')?.value || 'ALL';
+      const facFilter = document.getElementById('inv-factory-filter')?.value || 'ALL';
+      const unitFilter = document.getElementById('inv-unit-filter')?.value || 'ALL';
       const tbody = document.getElementById('inventory-tbody');
+      const countBadge = document.getElementById('inv-count-badge');
       if (!tbody) return;
 
       const filtered = inventory.filter(m => {
         const st = getMedicineStatus(m).code;
         const linkedMaster = masterItems.find(x => (m.masterId && x.id === m.masterId) || (x.name || '').toLowerCase() === (m.name || '').toLowerCase());
-        const resolvedSupplier = (m.supplier || (linkedMaster ? linkedMaster.manufacturer : '') || '').toLowerCase();
-        const resolvedFactory = (m.factory || (linkedMaster ? linkedMaster.factory : '') || '').toLowerCase();
+        const rawSup = (m.supplier || (linkedMaster ? linkedMaster.manufacturer : '') || '').trim();
+        const rawFac = (m.factory || (linkedMaster ? linkedMaster.factory : '') || '').trim();
+        const rawUnit = (m.unit || (linkedMaster ? linkedMaster.smallestUnit : '') || '').trim();
+        const resolvedSupplier = rawSup.toLowerCase();
+        const resolvedFactory = rawFac.toLowerCase();
         const matchQ = m.name.toLowerCase().includes(q) || (m.batch || '').toLowerCase().includes(q) || resolvedSupplier.includes(q) || resolvedFactory.includes(q);
         const matchCat = cat === 'ALL' || m.category === cat;
         const matchSt = statusFilter === 'ALL' || st === statusFilter;
-        return matchQ && matchCat && matchSt;
+        const matchSup = supFilter === 'ALL' || rawSup === supFilter;
+        const matchFac = facFilter === 'ALL' || rawFac === facFilter;
+        const matchUnit = unitFilter === 'ALL' || rawUnit === unitFilter;
+        return matchQ && matchCat && matchSt && matchSup && matchFac && matchUnit;
       });
+
+      if (sortMode !== 'DEFAULT') {
+        filtered.sort((a, b) => {
+          const expA = a.expiry ? new Date(a.expiry).getTime() : Number.MAX_SAFE_INTEGER;
+          const expB = b.expiry ? new Date(b.expiry).getTime() : Number.MAX_SAFE_INTEGER;
+          if (sortMode === 'NAME_ASC') return (a.name || '').localeCompare(b.name || '');
+          if (sortMode === 'NAME_DESC') return (b.name || '').localeCompare(a.name || '');
+          if (sortMode === 'ED_ASC') return expA - expB || (a.name || '').localeCompare(b.name || '');
+          if (sortMode === 'ED_DESC') return (b.expiry ? new Date(b.expiry).getTime() : 0) - (a.expiry ? new Date(a.expiry).getTime() : 0);
+          if (sortMode === 'STOCK_ASC') return (Number(a.stock) || 0) - (Number(b.stock) || 0);
+          if (sortMode === 'STOCK_DESC') return (Number(b.stock) || 0) - (Number(a.stock) || 0);
+          if (sortMode === 'SELL_ASC') return (Number(a.sellPrice) || 0) - (Number(b.sellPrice) || 0);
+          if (sortMode === 'SELL_DESC') return (Number(b.sellPrice) || 0) - (Number(a.sellPrice) || 0);
+          if (sortMode === 'BUY_ASC') return (Number(a.buyPrice) || 0) - (Number(b.buyPrice) || 0);
+          if (sortMode === 'BUY_DESC') return (Number(b.buyPrice) || 0) - (Number(a.buyPrice) || 0);
+          if (sortMode === 'MIN_ASC') return (Number(a.minStock) || 0) - (Number(b.minStock) || 0);
+          if (sortMode === 'MIN_DESC') return (Number(b.minStock) || 0) - (Number(a.minStock) || 0);
+          return 0;
+        });
+      }
+
+      if (countBadge) countBadge.textContent = `${filtered.length} Item`;
 
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="14" class="py-8 text-center text-slate-400">Tidak ada data obat yang sesuai filter.</td></tr>`;
@@ -8997,6 +9139,8 @@ function renderDashboardCharts() {
       document.getElementById('med-name').value = m.name;
       document.getElementById('med-category').value = m.drugClass || 'Bebas';
       document.getElementById('med-unit').value = m.smallestUnit || 'Strip';
+      const facInput = document.getElementById('med-factory');
+      if (facInput) facInput.value = (m.factory || '').trim();
 
       const badge = document.getElementById('med-master-badge');
       if (badge) {
@@ -9057,12 +9201,13 @@ function renderDashboardCharts() {
         document.getElementById('med-batch').value = m.batch;
         document.getElementById('med-expiry').value = m.expiry;
         document.getElementById('med-supplier').value = m.supplier || (linkedMaster ? linkedMaster.manufacturer : '') || '';
+        const facEl = document.getElementById('med-factory');
+        if (facEl) facEl.value = m.factory || (linkedMaster ? linkedMaster.factory : '') || '';
         document.getElementById('med-ppn-pct').value = itemPpn;
         document.getElementById('med-unit-price').value = itemUnitPrice > 0 ? formatNumberDots(itemUnitPrice) : '';
         document.getElementById('med-buy-price').value = formatNumberDots(m.buyPrice);
-        document.getElementById('med-margin-pct').value = itemMargin;
         document.getElementById('med-sell-price').value = formatNumberDots(m.sellPrice);
-        document.getElementById('med-apply-margin-btn').textContent = `+ Keuntungan ${itemMargin}%`;
+        document.getElementById('med-apply-margin-btn').textContent = `+ Margin ${defaultMargin}%`;
         document.getElementById('med-stock').value = m.stock;
         document.getElementById('med-min-stock').value = m.minStock;
         document.getElementById('med-note').value = '';
@@ -9087,13 +9232,14 @@ function renderDashboardCharts() {
         nextYear.setFullYear(nextYear.getFullYear() + 2);
         document.getElementById('med-expiry').value = nextYear.toISOString().slice(0, 10);
         document.getElementById('med-supplier').value = '';
+        const facEl = document.getElementById('med-factory');
+        if (facEl) facEl.value = '';
         _medPriceSource = null;
         document.getElementById('med-ppn-pct').value = defaultPpn;
         document.getElementById('med-unit-price').value = '';
         document.getElementById('med-buy-price').value = '';
-        document.getElementById('med-margin-pct').value = defaultMargin;
         document.getElementById('med-sell-price').value = '';
-        document.getElementById('med-apply-margin-btn').textContent = `+ Keuntungan ${defaultMargin}%`;
+        document.getElementById('med-apply-margin-btn').textContent = `+ Margin ${defaultMargin}%`;
         document.getElementById('med-stock').value = 0;
         document.getElementById('med-min-stock').value = 10;
         document.getElementById('med-note').value = '';
@@ -9235,10 +9381,10 @@ function renderDashboardCharts() {
         batch: batchVal,
         expiry: document.getElementById('med-expiry').value,
         supplier: document.getElementById('med-supplier').value.trim(),
-        factory: matchedMaster ? (matchedMaster.factory || '') : '',
+        factory: (document.getElementById('med-factory')?.value || '').trim() || (matchedMaster ? (matchedMaster.factory || '') : ''),
         unitPrice: parseRupiahInput(document.getElementById('med-unit-price')?.value || ''),
         ppnPct: Number(document.getElementById('med-ppn-pct')?.value ?? settings.ppnRate ?? 11),
-        marginPct: Number(document.getElementById('med-margin-pct')?.value ?? settings.profitMargin ?? 25),
+        marginPct: Number(settings.profitMargin ?? 25),
         buyPrice: parseRupiahInput(document.getElementById('med-buy-price').value),
         sellPrice: parseRupiahInput(document.getElementById('med-sell-price').value),
         stock: Number(document.getElementById('med-stock').value),
@@ -10148,12 +10294,16 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
         return;
       }
 
+      let oldMasterSnapshot = null;
+      let updatedMasterSnapshot = null;
+
       if (id) {
         const idx = masterItems.findIndex(x => x.id === id);
         if (idx !== -1) {
-          masterItems[idx] = { ...masterItems[idx], name, zatAktif, factory, manufacturer, subCategory, drugClass, status, largestUnit, smallestUnit, conversion };
+          oldMasterSnapshot = { ...masterItems[idx] };
+          updatedMasterSnapshot = { ...masterItems[idx], name, zatAktif, factory, manufacturer, subCategory, drugClass, status, largestUnit, smallestUnit, conversion };
+          masterItems[idx] = updatedMasterSnapshot;
         }
-        showToast('Master Data Barang berhasil diperbarui.');
       } else {
         const nextCode = String(159500 + masterItems.length + 1);
         masterItems.unshift({
@@ -10170,12 +10320,202 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
           drugClass,
           status
         });
-        showToast('Produk baru berhasil ditambahkan ke Master Data Barang.');
       }
 
+      // Simpan & perbarui tabel Master Data seketika (0ms delay)
       saveState(STORAGE_KEYS.MASTER_ITEMS, masterItems);
       resetMasterDataForm();
       renderMasterDataTable();
+
+      if (oldMasterSnapshot && updatedMasterSnapshot) {
+        const syncedModulesCount = syncMasterItemChangesAcrossApp(oldMasterSnapshot, updatedMasterSnapshot);
+        showToast(syncedModulesCount > 0
+          ? `Master Data berhasil diperbarui & otomatis disinkronkan ke ${syncedModulesCount} data terhubung.`
+          : 'Master Data Barang berhasil diperbarui.');
+      } else {
+        showToast('Produk baru berhasil ditambahkan ke Master Data Barang.');
+      }
+
+      // Perbarui komponen latar belakang secara asinkron tanpa menahan UI
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (typeof populateMasterProductDatalist === 'function') populateMasterProductDatalist();
+          if (typeof renderTopbarNotifications === 'function') renderTopbarNotifications();
+          if (typeof renderPosCart === 'function' && typeof posCart !== 'undefined' && Array.isArray(posCart) && posCart.length > 0) renderPosCart();
+          if (typeof renderOrderDraftTable === 'function' && typeof orderDraftRows !== 'undefined' && Array.isArray(orderDraftRows) && orderDraftRows.length > 0) renderOrderDraftTable();
+        }, 0);
+      });
+    }
+
+    function syncMasterItemChangesAcrossApp(oldMaster, newMaster) {
+      if (!oldMaster || !newMaster) return 0;
+      const oldNameKey = String(oldMaster.name || '').trim().toLowerCase();
+      const newNameKey = String(newMaster.name || '').trim().toLowerCase();
+      const targetMasterId = String(newMaster.id || oldMaster.id || '');
+      const isMatchName = (nm) => {
+        const k = String(nm || '').trim().toLowerCase();
+        return k && (k === oldNameKey || k === newNameKey);
+      };
+      const isMatchRecord = (rec, nameProp = 'name') => {
+        if (!rec) return false;
+        if (targetMasterId && rec.masterId && String(rec.masterId) === targetMasterId) return true;
+        return isMatchName(rec[nameProp]);
+      };
+
+      let totalSynced = 0;
+
+      // 1. Inventaris & Stok Obat
+      if (typeof inventory !== 'undefined' && Array.isArray(inventory)) {
+        let invChanged = false;
+        inventory.forEach(m => {
+          if (isMatchRecord(m, 'name')) {
+            m.masterId = targetMasterId || m.masterId;
+            m.name = newMaster.name;
+            m.category = newMaster.drugClass || newMaster.subCategory || m.category;
+            m.unit = newMaster.smallestUnit || m.unit;
+            m.supplier = newMaster.manufacturer || m.supplier;
+            m.factory = newMaster.factory || '';
+            m.zatAktif = newMaster.zatAktif || '';
+            m.largestUnit = newMaster.largestUnit || m.largestUnit;
+            m.conversion = newMaster.conversion || m.conversion;
+            invChanged = true;
+            totalSynced++;
+          }
+        });
+        if (invChanged) saveState(STORAGE_KEYS.INVENTORY, inventory);
+      }
+
+      // 2. Keranjang Kasir aktif
+      if (typeof posCart !== 'undefined' && Array.isArray(posCart)) {
+        posCart.forEach(c => {
+          const invItem = (typeof inventory !== 'undefined' && Array.isArray(inventory)) ? inventory.find(x => x.id === c.medId) : null;
+          if (isMatchRecord(c, 'name') || (invItem && isMatchRecord(invItem, 'name'))) {
+            c.name = newMaster.name;
+            c.unit = newMaster.smallestUnit || c.unit;
+            c.category = newMaster.drugClass || c.category;
+          }
+        });
+      }
+
+      // 3. Surat Pesanan (Pemesanan / SP)
+      if (typeof purchaseOrders !== 'undefined' && Array.isArray(purchaseOrders)) {
+        let poChanged = false;
+        purchaseOrders.forEach(po => {
+          if (Array.isArray(po.items)) {
+            po.items.forEach(it => {
+              if (isMatchRecord(it, 'name')) {
+                it.masterId = targetMasterId || it.masterId;
+                it.name = newMaster.name;
+                it.zatAktif = newMaster.zatAktif || '';
+                it.factory = newMaster.factory || '';
+                it.category = newMaster.drugClass || it.category;
+                it.drugClass = newMaster.drugClass || it.drugClass;
+                it.largestUnit = newMaster.largestUnit || it.largestUnit;
+                it.smallestUnit = newMaster.smallestUnit || it.smallestUnit;
+                it.conversion = newMaster.conversion || it.conversion;
+                poChanged = true;
+                totalSynced++;
+              }
+            });
+          }
+        });
+        if (poChanged) saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
+      }
+
+      // 4. Draft SP yang sedang dibuka
+      if (typeof orderDraftRows !== 'undefined' && Array.isArray(orderDraftRows)) {
+        orderDraftRows.forEach(row => {
+          if (isMatchRecord(row, 'name')) {
+            row.masterId = targetMasterId || row.masterId;
+            row.name = newMaster.name;
+            row.zatAktif = newMaster.zatAktif || '';
+            row.factory = newMaster.factory || '';
+            row.largestUnit = newMaster.largestUnit || row.largestUnit;
+            row.smallestUnit = newMaster.smallestUnit || row.smallestUnit;
+            row.conversion = newMaster.conversion || row.conversion;
+          }
+        });
+      }
+
+      // 5. Riwayat Penerimaan Pemesanan (LPB)
+      if (typeof goodsReceipts !== 'undefined' && Array.isArray(goodsReceipts)) {
+        let grChanged = false;
+        goodsReceipts.forEach(gr => {
+          if (Array.isArray(gr.items)) {
+            gr.items.forEach(it => {
+              if (isMatchRecord(it, 'name')) {
+                it.masterId = targetMasterId || it.masterId;
+                it.name = newMaster.name;
+                it.largestUnit = newMaster.largestUnit || it.largestUnit;
+                it.smallestUnit = newMaster.smallestUnit || it.smallestUnit;
+                it.conversion = newMaster.conversion || it.conversion;
+                grChanged = true;
+                totalSynced++;
+              }
+            });
+          }
+        });
+        if (grChanged) saveState(STORAGE_KEYS.RECEIPTS, goodsReceipts);
+      }
+
+      // 6. Kartu Stok (objek keyed by nama obat)
+      if (typeof stockCards !== 'undefined' && stockCards && typeof stockCards === 'object' && !Array.isArray(stockCards)) {
+        if (oldMaster.name && newMaster.name && oldMaster.name !== newMaster.name && Array.isArray(stockCards[oldMaster.name])) {
+          const existingNew = Array.isArray(stockCards[newMaster.name]) ? stockCards[newMaster.name] : [];
+          stockCards[newMaster.name] = [...stockCards[oldMaster.name], ...existingNew];
+          delete stockCards[oldMaster.name];
+          saveState(STORAGE_KEYS.STOCK_CARDS, stockCards);
+          totalSynced++;
+        }
+      }
+
+      // 7. Retur Barang
+      if (typeof returnsList !== 'undefined' && Array.isArray(returnsList)) {
+        let retChanged = false;
+        returnsList.forEach(r => {
+          if (isMatchName(r.itemName)) {
+            r.itemName = newMaster.name;
+            r.unit = newMaster.smallestUnit || r.unit;
+            retChanged = true;
+            totalSynced++;
+          }
+        });
+        if (retChanged) saveState(STORAGE_KEYS.RETURNS, returnsList);
+      }
+
+      // 8. Pinjam Meminjam Apotek
+      if (typeof pharmacyLoans !== 'undefined' && Array.isArray(pharmacyLoans)) {
+        let loanChanged = false;
+        pharmacyLoans.forEach(l => {
+          if (isMatchName(l.itemName)) {
+            l.itemName = newMaster.name;
+            l.unit = newMaster.smallestUnit || l.unit;
+            loanChanged = true;
+            totalSynced++;
+          }
+        });
+        if (loanChanged) saveState(STORAGE_KEYS.LOANS, pharmacyLoans);
+      }
+
+      // 9. Peresepan Dokter & Penerimaan Resep
+      if (typeof prescriptionsList !== 'undefined' && Array.isArray(prescriptionsList)) {
+        let rxChanged = false;
+        prescriptionsList.forEach(rx => {
+          if (Array.isArray(rx.items)) {
+            rx.items.forEach(it => {
+              if (isMatchName(it.name)) {
+                it.name = newMaster.name;
+                it.unit = newMaster.smallestUnit || it.unit;
+                rxChanged = true;
+                totalSynced++;
+              }
+            });
+          }
+        });
+        if (rxChanged) saveState(STORAGE_KEYS.PRESCRIPTIONS, prescriptionsList);
+      }
+
+      return totalSynced;
     }
 
     function editMasterItem(id) {
@@ -10557,7 +10897,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       }
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Belum ada data master barang yang sesuai.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">Belum ada data master barang yang sesuai.</td></tr>`;
         return;
       }
 
@@ -10580,14 +10920,13 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
             </td>
             <td class="py-2.5 px-3 text-center">
               <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="editMasterItem('${item.id}')" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button type="button" onclick="deleteMasterItem('${item.id}')" class="p-1.5 rounded-lg text-rose-700 hover:bg-rose-50" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="editMasterItem('${item.id}')" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50" title="Edit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+                <button type="button" onclick="deleteMasterItem('${item.id}')" class="p-1.5 rounded-lg text-rose-700 hover:bg-rose-50" title="Hapus"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button>
               </div>
             </td>
           </tr>
         `;
       }).join('');
-      safeRefreshIcons();
     }
 
     // ==================== PENGADAAN / DEFEKTA ====================
