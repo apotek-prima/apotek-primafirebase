@@ -2877,17 +2877,34 @@
           </div>
         </div>
 
-        <!-- Laporan Penjualan Masing-Masing Akun (Kasir) — Khusus Pemilik -->
+        <!-- Laporan Penjualan Masing-Masing Akun (Kasir) — Developer & Akun Diizinkan -->
         <div id="trx-sales-by-account-card" class="hidden bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="text-sm font-extrabold text-[#124E96]">Laporan Penjualan Per Akun (Kasir)</h3>
-              <p class="text-[11px] text-slate-500">Rekapitulasi total transaksi dan omzet penjualan masing-masing akun berdasarkan filter tanggal &amp; kolom di atas</p>
+              <p class="text-[11px] text-slate-500">Rekapitulasi total transaksi dan omzet penjualan masing-masing akun berdasarkan filter tanggal &amp; kolom di atas (hanya menampilkan akun yang memiliki transaksi)</p>
             </div>
-            <button type="button" onclick="printSalesByAccountReport()"
-              class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start shrink-0">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Laporan Per Akun
-            </button>
+            <div class="flex flex-wrap items-center gap-2 self-start shrink-0">
+              <button id="btn-config-sales-by-account-access" type="button" onclick="toggleSalesByAccountAccessPanel()"
+                class="hidden px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-[#124E96]"></i> Atur Siapa yang Dapat Melihat
+              </button>
+              <button type="button" onclick="printSalesByAccountReport()"
+                class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Laporan Per Akun
+              </button>
+            </div>
+          </div>
+
+          <div id="sales-by-account-access-panel" class="hidden rounded-2xl bg-[#F2F7FC] border border-[#D5E5F4] p-4 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="font-extrabold text-[#124E96]">Pengaturan Akses Lihat Laporan Penjualan Per Akun (Kasir)</p>
+                <p class="text-[11px] text-slate-500">Centang akun yang diizinkan melihat &amp; mencetak Laporan Penjualan Per Akun (Developer selalu memiliki akses).</p>
+              </div>
+              <button type="button" onclick="toggleSalesByAccountAccessPanel(false)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-600">Tutup</button>
+            </div>
+            <div id="sales-by-account-access-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
           </div>
 
           <div class="overflow-x-auto border border-slate-200 rounded-2xl">
@@ -3464,6 +3481,21 @@
           <button onclick="openUserModal()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center gap-2 self-start">
             <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Akun Karyawan
           </button>
+        </div>
+
+        <!-- Akun Sedang Login Saat Ini (Real-Time) — Khusus Developer -->
+        <div id="active-sessions-card" class="hidden bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-[#124E96] flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                <span>Akun Sedang Login Saat Ini (Real-Time)</span>
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Daftar perangkat &amp; akun pengguna yang sedang aktif menggunakan aplikasi MedikaOne</p>
+            </div>
+            <span id="active-sessions-count-badge" class="px-3 py-1 rounded-full bg-[#E6F4EA] border border-[#7FD486]/60 text-[#15803D] text-xs font-extrabold whitespace-nowrap">0 Akun Online</span>
+          </div>
+          <div id="active-sessions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
         <div id="users-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -6430,6 +6462,7 @@
       { key: 'pinjam', label: 'Pinjam Meminjam Apotek' },
       { key: 'opname', label: 'Stok Opname' },
       { key: 'transactions', label: 'Riwayat Transaksi' },
+      { key: 'sales_by_account', label: 'Lihat Laporan Penjualan Per Akun' },
       { key: 'finance', label: 'Laporan Keuangan' },
       { key: 'biaya', label: 'Biaya Operasional' },
       { key: 'suppliers', label: 'Supplier (PBF)' },
@@ -6875,6 +6908,10 @@
 
         if (errBox) errBox.classList.add('hidden');
         currentUser = found;
+      window.__medikaOneLoginTime = Date.now();
+      if (typeof window.registerActiveSessionPresence === 'function') {
+        window.registerActiveSessionPresence(found);
+      }
         clearAllAuthSessions();
         playLoginSuccessSound();
 
@@ -6989,6 +7026,7 @@
       const appShellEl = document.getElementById('app-shell');
       const loginScreenEl = document.getElementById('login-screen');
       const finishLogout = () => {
+        if (typeof window.clearActiveSessionPresence === 'function') window.clearActiveSessionPresence();
         currentUser = null;
         clearAllAuthSessions();
         syncOwnerProfileCardVisibility();
@@ -15566,12 +15604,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         return rec;
       };
 
-      // Pastikan seluruh akun pengguna terdaftar tetap muncul meski 0 transaksi (jika filter kasir = ALL)
-      if (fCashier === 'ALL') {
-        users.forEach(u => {
-          if (u.name) ensureRec(u.name);
-        });
-      }
+      // Hanya akun yang memiliki transaksi pada periode/filter aktif yang ditampilkan
 
       trxList.forEach(t => {
         const rec = ensureRec(t.cashier);
@@ -15595,10 +15628,12 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         rec.opex += Number(o.amount || 0);
       });
 
-      const list = Array.from(map.values()).map(r => ({
-        ...r,
-        total: r.grossTotal - r.opex
-      }));
+      const list = Array.from(map.values())
+        .filter(r => r.count > 0)
+        .map(r => ({
+          ...r,
+          total: r.grossTotal - r.opex
+        }));
 
       return list.sort((a, b) => b.total - a.total || b.count - a.count || a.name.localeCompare(b.name, 'id'));
     }
@@ -15610,16 +15645,79 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       renderTransactionsTable();
     }
 
+    function canViewSalesByAccount() {
+      return isCurrentUserOwner() || hasPermission('sales_by_account');
+    }
+
+    function toggleSalesByAccountAccessPanel(forceState = null) {
+      if (!isCurrentUserOwner()) return;
+      const panel = document.getElementById('sales-by-account-access-panel');
+      if (!panel) return;
+      const willShow = forceState !== null ? Boolean(forceState) : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willShow);
+      if (willShow) renderSalesByAccountAccessList();
+    }
+
+    function renderSalesByAccountAccessList() {
+      const container = document.getElementById('sales-by-account-access-list');
+      if (!container) return;
+      const nonOwners = users.filter(u => String(u.role || '').toLowerCase() !== 'owner');
+      if (nonOwners.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-slate-500 col-span-full">Belum ada akun non-Developer. Tambahkan akun di menu Pengguna &amp; Hak Akses.</p>`;
+        return;
+      }
+      container.innerHTML = nonOwners.map(u => {
+        const checked = Array.isArray(u.permissions) && u.permissions.includes('sales_by_account');
+        const meta = getAccountRoleMeta(u.role);
+        return `
+          <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-white border border-[#D5E5F4] cursor-pointer hover:border-[#124E96] transition-colors">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleUserSalesByAccountAccess('${u.id}', this.checked)"
+              class="w-4 h-4 rounded text-[#124E96] shrink-0" />
+            <span class="min-w-0">
+              <span class="block text-xs font-extrabold text-slate-800 truncate">${escapeHtml(u.name)}</span>
+              <span class="block text-[10.5px] text-slate-500 truncate">${escapeHtml(meta.label)} • ${escapeHtml(u.username)}</span>
+            </span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleUserSalesByAccountAccess(userId, allow) {
+      if (!isCurrentUserOwner()) return;
+      const target = users.find(u => u.id === userId);
+      if (!target) return;
+      if (!Array.isArray(target.permissions)) target.permissions = [];
+      if (allow) {
+        if (!target.permissions.includes('sales_by_account')) target.permissions.push('sales_by_account');
+        if (!target.permissions.includes('transactions')) target.permissions.push('transactions');
+      } else {
+        target.permissions = target.permissions.filter(p => p !== 'sales_by_account');
+      }
+      saveState(STORAGE_KEYS.USERS, users);
+      if (typeof renderUsersGrid === 'function') renderUsersGrid();
+      showToast(allow
+        ? `${target.name} kini dapat melihat Laporan Penjualan Per Akun.`
+        : `Akses Laporan Penjualan Per Akun untuk ${target.name} dicabut.`, 'success');
+    }
+
     function renderTransactionsByAccount(filteredList) {
       const card = document.getElementById('trx-sales-by-account-card');
       const tbody = document.getElementById('trx-by-account-tbody');
+      const cfgBtn = document.getElementById('btn-config-sales-by-account-access');
+      const panel = document.getElementById('sales-by-account-access-panel');
       if (!tbody) return;
-      if (currentUser?.role !== 'owner') {
+      if (!canViewSalesByAccount()) {
         if (card) card.classList.add('hidden');
+        if (panel) panel.classList.add('hidden');
         tbody.innerHTML = '';
         return;
       }
       if (card) card.classList.remove('hidden');
+      if (cfgBtn) cfgBtn.classList.toggle('hidden', !isCurrentUserOwner());
+      if (!isCurrentUserOwner() && panel) panel.classList.add('hidden');
+      if (isCurrentUserOwner() && panel && !panel.classList.contains('hidden')) {
+        renderSalesByAccountAccessList();
+      }
 
       const rows = aggregateSalesByAccount(filteredList);
       const grandTotal = rows.reduce((s, r) => s + r.total, 0);
@@ -16196,8 +16294,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     }
 
     function printSalesByAccountReport() {
-      if (currentUser?.role !== 'owner') {
-        showToast('Laporan penjualan per akun khusus Developer.', 'error');
+      if (!canViewSalesByAccount()) {
+        showToast('Anda tidak memiliki izin mencetak Laporan Penjualan Per Akun.', 'error');
         return;
       }
       const filtered = getFilteredTransactionsForReport();
@@ -17886,7 +17984,97 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       showToast(`Tipe akun "${label}" berhasil ditambahkan.`, 'success');
     }
 
+    function detectClientDeviceSummary() {
+      const ua = navigator.userAgent || '';
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+      let os = 'Desktop';
+      if (/Windows/i.test(ua)) os = 'Windows';
+      else if (/Android/i.test(ua)) os = 'Android';
+      else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+      else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+      else if (/Linux/i.test(ua)) os = 'Linux';
+
+      let browser = 'Browser';
+      if (/Edg\//i.test(ua)) browser = 'Edge';
+      else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+      else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = 'Chrome';
+      else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+      else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+
+      return `${isMobile ? 'HP' : 'PC'} (${os} • ${browser})`;
+    }
+
+    window.renderActiveSessionsCard = function () {
+      const card = document.getElementById('active-sessions-card');
+      const grid = document.getElementById('active-sessions-grid');
+      const badge = document.getElementById('active-sessions-count-badge');
+      if (!card || !grid) return;
+
+      if (!isCurrentUserOwner()) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+
+      const now = Date.now();
+      const rawMap = window.__medikaOneOnlineSessions || {};
+      let list = Object.values(rawMap).filter(s => s && s.username && (now - (Number(s.lastActive) || now) < 5 * 60 * 1000));
+
+      // Pastikan sesi saat ini selalu muncul jika sudah login
+      const mySessionId = window.__medikaOneSessionId || '';
+      if (currentUser && !list.some(s => s.sessionId === mySessionId)) {
+        const meta = getAccountRoleMeta(currentUser.role);
+        const loginDate = window.__medikaOneLoginTime ? new Date(window.__medikaOneLoginTime) : new Date();
+        const hh = String(loginDate.getHours()).padStart(2, '0');
+        const mm = String(loginDate.getMinutes()).padStart(2, '0');
+        list.unshift({
+          sessionId: mySessionId || 'local-self',
+          userId: currentUser.id,
+          username: currentUser.username,
+          name: currentUser.name,
+          role: currentUser.role,
+          roleLabel: meta.label,
+          deviceInfo: detectClientDeviceSummary(),
+          loginTimeText: `${hh}.${mm}`,
+          lastActive: now
+        });
+      }
+
+      list.sort((a, b) => {
+        if (a.sessionId === mySessionId) return -1;
+        if (b.sessionId === mySessionId) return 1;
+        return (Number(b.lastActive) || 0) - (Number(a.lastActive) || 0);
+      });
+
+      if (badge) badge.textContent = `${list.length} Akun Online`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-2">Belum ada akun yang aktif saat ini.</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(s => {
+        const isSelf = mySessionId && s.sessionId === mySessionId;
+        const roleLabel = s.roleLabel || getAccountRoleMeta(s.role).label;
+        return `
+          <div class="rounded-2xl bg-[#F2F7FC]/75 border border-[#D5E5F4] p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(s.name || s.username)}</span>
+                ${isSelf ? `<span class="px-2 py-0.5 rounded-full bg-[#E6F4EA] text-[#15803D] text-[10px] font-bold shrink-0">Anda</span>` : ''}
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-[#E6F4EA] text-[#15803D] text-[10px] font-bold shrink-0">Aktif</span>
+            </div>
+            <p class="text-[11px] font-semibold text-slate-600 truncate">@${escapeHtml(s.username)} • ${escapeHtml(roleLabel)}</p>
+            <p class="text-[10.5px] text-slate-400 truncate">${escapeHtml(s.deviceInfo || 'Perangkat Aktif')} • Masuk: ${escapeHtml(s.loginTimeText || '-')}</p>
+          </div>
+        `;
+      }).join('');
+    };
+
     function renderUsersGrid() {
+      if (typeof window.renderActiveSessionsCard === 'function') window.renderActiveSessionsCard();
       const grid = document.getElementById('users-list-grid');
       if (!grid) return;
 
@@ -18101,7 +18289,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         ? ALL_PERMISSIONS.map(p => p.key).concat(['users'])
         : checkedPerms;
 
-      if (selectedRole !== 'owner' && permissions.filter(p => p !== 'discount' && p !== 'shift_history').length === 0) {
+      if (selectedRole !== 'owner' && permissions.filter(p => p !== 'discount' && p !== 'shift_history' && p !== 'sales_by_account').length === 0) {
         showToast('Pilih minimal 1 menu yang boleh diakses oleh akun ini.', 'warning');
         return;
       }
@@ -23904,21 +24092,27 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 <!-- ==================== KONEKSI REAL-TIME FIREBASE (SIAP PAKAI) ==================== -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+  import { getDatabase, ref, set, onValue, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
   const DEFAULT_FIREBASE_CONFIG = {
-    apiKey: "AIzaSyCjyKivWj06WMye0xtBZLwGZezMgfJ6KUY",
-    authDomain: "apotek-prima-8544a.firebaseapp.com",
-    databaseURL: "https://apotek-prima-8544a-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "apotek-prima-8544a",
-    storageBucket: "apotek-prima-8544a.firebasestorage.app",
-    messagingSenderId: "759284596299",
-    appId: "1:759284596299:web:078caab33536dd627897ce"
+    apiKey: "AIzaSyCVo73Ok-XbdgYo_Y9Qv-ill3T1Ja29njg",
+    authDomain: "apotek-prima.firebaseapp.com",
+    databaseURL: "https://apotek-prima-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "apotek-prima",
+    storageBucket: "apotek-prima.firebasestorage.app",
+    messagingSenderId: "1001744089955",
+    appId: "1:1001744089955:web:2dc25d49d363c4b2648956"
   };
 
   const activeTenantId = window.MEDIKAONE_TENANT_ID || 'medikaone-utama';
   const syncConfig = window.MEDIKAONE_SYNC_CONFIG || { mode: 'cloud', customFirebase: null };
   const CLOUD_BASE_PATH = 'medikaone_tenants/' + activeTenantId;
+  const CLOUD_PRESENCE_PATH = 'medikaone_presence/' + activeTenantId;
+  if (!window.__medikaOneSessionId) {
+    window.__medikaOneSessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+  }
+  window.__medikaOneOnlineSessions = window.__medikaOneOnlineSessions || {};
+  let presenceHeartbeatTimer = null;
 
   if (syncConfig.mode === 'local') {
     ['shift-cloud-sync-badge', 'biaya-cloud-sync-badge'].forEach((badgeId) => {
@@ -23927,6 +24121,29 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         syncBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal / Offline (' + activeTenantId + ')';
       }
     });
+    window.registerActiveSessionPresence = function (userObj) {
+      if (!userObj) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const meta = typeof getAccountRoleMeta === 'function' ? getAccountRoleMeta(userObj.role) : { label: userObj.role };
+      window.__medikaOneOnlineSessions[window.__medikaOneSessionId] = {
+        sessionId: window.__medikaOneSessionId,
+        userId: userObj.id,
+        username: userObj.username,
+        name: userObj.name,
+        role: userObj.role,
+        roleLabel: meta.label,
+        deviceInfo: typeof detectClientDeviceSummary === 'function' ? detectClientDeviceSummary() : 'Perangkat Lokal',
+        loginTimeText: `${hh}.${mm}`,
+        lastActive: Date.now()
+      };
+      if (typeof window.renderActiveSessionsCard === 'function') window.renderActiveSessionsCard();
+    };
+    window.clearActiveSessionPresence = function () {
+      delete window.__medikaOneOnlineSessions[window.__medikaOneSessionId];
+      if (typeof window.renderActiveSessionsCard === 'function') window.renderActiveSessionsCard();
+    };
   } else {
     const firebaseConfig = (syncConfig.mode === 'custom' && syncConfig.customFirebase && syncConfig.customFirebase.databaseURL)
       ? syncConfig.customFirebase
@@ -23934,6 +24151,70 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
     const app = initializeApp(firebaseConfig);
     const cloudDb = getDatabase(app);
+
+    // ===== REAL-TIME ACTIVE LOGIN PRESENCE (PATH TERPISAH, TIDAK MENIMPA DATABASE UTAMA) =====
+    window.registerActiveSessionPresence = function (userObj) {
+      if (!userObj) return;
+      const sessionId = window.__medikaOneSessionId;
+      const sessionRef = ref(cloudDb, CLOUD_PRESENCE_PATH + '/' + sessionId);
+      const loginDate = window.__medikaOneLoginTime ? new Date(window.__medikaOneLoginTime) : new Date();
+      const hh = String(loginDate.getHours()).padStart(2, '0');
+      const mm = String(loginDate.getMinutes()).padStart(2, '0');
+      const meta = typeof getAccountRoleMeta === 'function' ? getAccountRoleMeta(userObj.role) : { label: userObj.role };
+      const payload = {
+        sessionId,
+        userId: userObj.id || '',
+        username: userObj.username || '',
+        name: userObj.name || userObj.username || '',
+        role: userObj.role || '',
+        roleLabel: meta.label || userObj.role || '',
+        deviceInfo: typeof detectClientDeviceSummary === 'function' ? detectClientDeviceSummary() : 'Browser',
+        loginTimeText: `${hh}.${mm}`,
+        lastActive: Date.now()
+      };
+      window.__medikaOneOnlineSessions[sessionId] = payload;
+      try {
+        onDisconnect(sessionRef).remove();
+        set(sessionRef, payload).catch(() => {});
+      } catch (e) {}
+      if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+      presenceHeartbeatTimer = setInterval(() => {
+        if (typeof currentUser !== 'undefined' && currentUser) {
+          payload.lastActive = Date.now();
+          set(sessionRef, payload).catch(() => {});
+        }
+      }, 30000);
+      if (typeof window.renderActiveSessionsCard === 'function') window.renderActiveSessionsCard();
+    };
+
+    window.clearActiveSessionPresence = function () {
+      if (presenceHeartbeatTimer) {
+        clearInterval(presenceHeartbeatTimer);
+        presenceHeartbeatTimer = null;
+      }
+      const sessionId = window.__medikaOneSessionId;
+      delete window.__medikaOneOnlineSessions[sessionId];
+      try {
+        remove(ref(cloudDb, CLOUD_PRESENCE_PATH + '/' + sessionId)).catch(() => {});
+      } catch (e) {}
+      if (typeof window.renderActiveSessionsCard === 'function') window.renderActiveSessionsCard();
+    };
+
+    onValue(ref(cloudDb, CLOUD_PRESENCE_PATH), (snap) => {
+      window.__medikaOneOnlineSessions = snap.val() || {};
+      if (typeof window.renderActiveSessionsCard === 'function') window.renderActiveSessionsCard();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (typeof currentUser !== 'undefined' && currentUser && typeof window.clearActiveSessionPresence === 'function') {
+        window.clearActiveSessionPresence();
+      }
+    });
+
+    // Jika user sudah login sebelum module selesai dimuat, langsung daftarkan presence
+    if (typeof currentUser !== 'undefined' && currentUser) {
+      window.registerActiveSessionPresence(currentUser);
+    }
     let isSyncingFromCloud = false;
     let hasInitialCloudSync = false;
     const pendingCloudWrites = new Map();
