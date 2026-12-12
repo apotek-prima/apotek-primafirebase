@@ -1130,6 +1130,35 @@
             <span class="hidden xl:inline text-[11px] font-bold">Update</span>
           </button>
 
+          <!-- 0b. Indikator Akun Online Real-Time (Khusus Developer) -->
+          <div class="relative hidden shrink-0" id="topbar-online-wrapper">
+            <button type="button" onclick="toggleTopbarOnlinePopover(event)" title="Lihat Akun yang Sedang Login (Real-Time)"
+              class="px-3 py-1.5 rounded-full bg-teal-600/45 hover:bg-teal-600/65 border border-emerald-400/55 text-white transition-colors flex items-center gap-1.5 shadow-2xs cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-100 shrink-0"></i>
+              <span class="text-[11px] font-bold">Online:</span>
+              <span id="topbar-online-count" class="px-1.5 py-0.2 rounded-full bg-emerald-400 text-[#0D2E54] text-[10px] font-extrabold leading-tight">0</span>
+            </button>
+
+            <!-- Dropdown Daftar Akun Online -->
+            <div id="topbar-online-popover" class="hidden fixed sm:absolute right-2 sm:right-0 top-12 sm:top-full sm:mt-2 w-[calc(100vw-1rem)] sm:w-80 bg-white text-slate-800 rounded-2xl shadow-2xl border border-[#D5E5F4] z-50 overflow-hidden">
+              <div class="px-3.5 py-2.5 bg-[#F2F7FC] border-b border-[#D5E5F4] flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-extrabold text-[#124E96] flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Akun Sedang Online
+                  </p>
+                  <p class="text-[10.5px] text-slate-500">Pemantauan sesi aktif real-time (Developer)</p>
+                </div>
+                <span id="topbar-online-popover-badge" class="px-2 py-0.5 rounded-full bg-[#E6F4EA] text-[#15803D] text-[10px] font-extrabold shrink-0">0 Online</span>
+              </div>
+              <div id="topbar-online-list" class="max-h-72 overflow-y-auto custom-scroll divide-y divide-slate-100 text-xs"></div>
+              <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                <span class="text-[10px] text-slate-400">Otomatis sinkron real-time</span>
+                <button type="button" onclick="closeTopbarOnlinePopover(); switchTab('users');" class="text-[11px] font-bold text-[#124E96] hover:underline">Kelola Pengguna &rarr;</button>
+              </div>
+            </div>
+          </div>
+
           <!-- 1. Notifikasi Lonceng -->
           <div class="relative shrink-0" id="notif-dropdown-wrapper">
             <button type="button" onclick="toggleNotifPopover(event)" title="Notifikasi Stok Menipis, Kedaluwarsa & Jatuh Tempo PBF"
@@ -7920,6 +7949,10 @@
       const wrap = document.getElementById('notif-dropdown-wrapper');
       if (wrap && !wrap.contains(e.target)) {
         closeNotifPopover();
+      }
+      const onlineWrap = document.getElementById('topbar-online-wrapper');
+      if (onlineWrap && !onlineWrap.contains(e.target)) {
+        closeTopbarOnlinePopover();
       }
       const apSupInput = document.getElementById('ap-supplier');
       const apDrop = document.getElementById('ap-supplier-dropdown');
@@ -18004,24 +18037,18 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       return `${isMobile ? 'HP' : 'PC'} (${os} • ${browser})`;
     }
 
-    window.renderActiveSessionsCard = function () {
-      const card = document.getElementById('active-sessions-card');
-      const grid = document.getElementById('active-sessions-grid');
-      const badge = document.getElementById('active-sessions-count-badge');
-      if (!card || !grid) return;
-
-      if (!isCurrentUserOwner()) {
-        card.classList.add('hidden');
-        return;
-      }
-      card.classList.remove('hidden');
-
+    function getActiveOnlineSessionsList() {
       const now = Date.now();
       const rawMap = window.__medikaOneOnlineSessions || {};
-      let list = Object.values(rawMap).filter(s => s && s.username && (now - (Number(s.lastActive) || now) < 5 * 60 * 1000));
+      const mySessionId = window.__medikaOneSessionId || '';
+      let list = Object.values(rawMap).filter(s => {
+        if (!s || !s.username) return false;
+        const last = Number(s.lastActive) || now;
+        // Toleransi selisih jam antar perangkat hingga 15 menit
+        return Math.abs(now - last) < 15 * 60 * 1000;
+      });
 
       // Pastikan sesi saat ini selalu muncul jika sudah login
-      const mySessionId = window.__medikaOneSessionId || '';
       if (currentUser && !list.some(s => s.sessionId === mySessionId)) {
         const meta = getAccountRoleMeta(currentUser.role);
         const loginDate = window.__medikaOneLoginTime ? new Date(window.__medikaOneLoginTime) : new Date();
@@ -18045,7 +18072,75 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         if (b.sessionId === mySessionId) return 1;
         return (Number(b.lastActive) || 0) - (Number(a.lastActive) || 0);
       });
+      return list;
+    }
 
+    function toggleTopbarOnlinePopover(e) {
+      if (e) e.stopPropagation();
+      if (!isCurrentUserOwner()) return;
+      const pop = document.getElementById('topbar-online-popover');
+      if (!pop) return;
+      closeNotifPopover();
+      pop.classList.toggle('hidden');
+      if (typeof window.renderActiveSessionsCard === 'function') window.renderActiveSessionsCard();
+    }
+
+    function closeTopbarOnlinePopover() {
+      document.getElementById('topbar-online-popover')?.classList.add('hidden');
+    }
+
+    window.renderActiveSessionsCard = function () {
+      const isDev = isCurrentUserOwner();
+      const topbarWrap = document.getElementById('topbar-online-wrapper');
+      const topbarCount = document.getElementById('topbar-online-count');
+      const topbarPopBadge = document.getElementById('topbar-online-popover-badge');
+      const topbarList = document.getElementById('topbar-online-list');
+      const card = document.getElementById('active-sessions-card');
+      const grid = document.getElementById('active-sessions-grid');
+      const badge = document.getElementById('active-sessions-count-badge');
+
+      if (!isDev) {
+        if (topbarWrap) topbarWrap.classList.add('hidden');
+        closeTopbarOnlinePopover();
+        if (card) card.classList.add('hidden');
+        return;
+      }
+
+      const list = getActiveOnlineSessionsList();
+      const mySessionId = window.__medikaOneSessionId || '';
+
+      // 1. Update Topbar Online Indicator & Popover
+      if (topbarWrap) topbarWrap.classList.remove('hidden');
+      if (topbarCount) topbarCount.textContent = String(list.length);
+      if (topbarPopBadge) topbarPopBadge.textContent = `${list.length} Online`;
+      if (topbarList) {
+        if (list.length === 0) {
+          topbarList.innerHTML = `<div class="p-4 text-center text-slate-400">Belum ada akun yang online.</div>`;
+        } else {
+          topbarList.innerHTML = list.map(s => {
+            const isSelf = mySessionId && s.sessionId === mySessionId;
+            const roleLabel = s.roleLabel || getAccountRoleMeta(s.role).label;
+            return `
+              <div class="px-3.5 py-2.5 hover:bg-[#F2F7FC]/60 transition-colors space-y-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="font-extrabold text-slate-900 truncate">${escapeHtml(s.name || s.username)}</span>
+                    ${isSelf ? `<span class="px-1.5 py-0.2 rounded-full bg-[#E6F4EA] text-[#15803D] text-[9.5px] font-bold shrink-0">Anda</span>` : ''}
+                  </div>
+                  <span class="px-1.5 py-0.2 rounded-full bg-[#E6F4EA] text-[#15803D] text-[9.5px] font-bold shrink-0">Aktif</span>
+                </div>
+                <p class="text-[10.5px] font-semibold text-slate-600 truncate">@${escapeHtml(s.username)} • ${escapeHtml(roleLabel)}</p>
+                <p class="text-[10px] text-slate-400 truncate">${escapeHtml(s.deviceInfo || 'Perangkat Aktif')} • Masuk: ${escapeHtml(s.loginTimeText || '-')}</p>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 2. Update Kartu di Menu Manajemen Pengguna & Hak Akses
+      if (!card || !grid) return;
+      card.classList.remove('hidden');
       if (badge) badge.textContent = `${list.length} Akun Online`;
 
       if (list.length === 0) {
@@ -24108,7 +24203,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
   const activeTenantId = window.MEDIKAONE_TENANT_ID || 'medikaone-utama';
   const syncConfig = window.MEDIKAONE_SYNC_CONFIG || { mode: 'cloud', customFirebase: null };
   const CLOUD_BASE_PATH = 'medikaone_tenants/' + activeTenantId;
-  const CLOUD_PRESENCE_PATH = 'medikaone_presence/' + activeTenantId;
+  const CLOUD_PRESENCE_PATH = CLOUD_BASE_PATH + '/_active_sessions';
   if (!window.__medikaOneSessionId) {
     window.__medikaOneSessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
   }
@@ -24184,7 +24279,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           payload.lastActive = Date.now();
           set(sessionRef, payload).catch(() => {});
         }
-      }, 30000);
+      }, 20000);
       if (typeof window.renderActiveSessionsCard === 'function') window.renderActiveSessionsCard();
     };
 
