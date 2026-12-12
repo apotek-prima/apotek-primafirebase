@@ -3528,6 +3528,83 @@
         </div>
 
         <div id="users-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- Riwayat Login & Logout Akun — Khusus Developer -->
+        <div id="login-history-card" class="hidden bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-[#124E96] flex items-center gap-2">
+                <i data-lucide="history" class="w-4 h-4 text-[#124E96] shrink-0"></i>
+                <span>Riwayat Login &amp; Logout Akun</span>
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Catatan waktu masuk (Login), keluar (Logout), perangkat, serta browser yang digunakan setiap akun</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="login-history-count-badge" class="px-3 py-1 rounded-full bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-extrabold whitespace-nowrap">0 Aktivitas</span>
+              <button type="button" onclick="clearLoginHistory()"
+                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Bersihkan Riwayat
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end text-xs">
+            <div class="lg:col-span-3">
+              <label for="lh-filter-user" class="block text-[11px] font-bold text-slate-600 mb-1">Filter Akun</label>
+              <select id="lh-filter-user" onchange="renderLoginHistoryTable()"
+                class="w-full px-3 py-2 rounded-xl border border-[#124E96]/70 bg-white font-semibold text-[#124E96] outline-none focus:border-[#124E96]">
+                <option value="ALL">Semua Akun</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label for="lh-filter-action" class="block text-[11px] font-bold text-slate-600 mb-1">Aktivitas</label>
+              <select id="lh-filter-action" onchange="renderLoginHistoryTable()"
+                class="w-full px-3 py-2 rounded-xl border border-[#124E96]/70 bg-white font-semibold text-[#124E96] outline-none focus:border-[#124E96]">
+                <option value="ALL">Login &amp; Logout</option>
+                <option value="LOGIN">Login Saja</option>
+                <option value="LOGOUT">Logout Saja</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label for="lh-filter-date" class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal</label>
+              <input id="lh-filter-date" type="date" onchange="renderLoginHistoryTable()"
+                class="w-full px-3 py-2 rounded-xl border border-[#124E96]/70 bg-white font-medium text-slate-700 outline-none focus:border-[#124E96]" />
+            </div>
+            <div class="lg:col-span-4">
+              <label for="lh-filter-search" class="block text-[11px] font-bold text-slate-600 mb-1">Cari Perangkat / Browser / Nama</label>
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="lh-filter-search" type="search" oninput="renderLoginHistoryTable()"
+                  placeholder="Cari nama, @username, Chrome, Android, Windows..."
+                  class="w-full pl-8 pr-3 py-2 rounded-xl border border-[#124E96]/70 bg-white font-medium outline-none focus:border-[#124E96]" />
+              </div>
+            </div>
+            <div class="lg:col-span-1">
+              <button type="button" onclick="resetLoginHistoryFilters()"
+                class="w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabel Riwayat -->
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse min-w-[820px]">
+              <thead>
+                <tr class="bg-[#124E96] text-white text-[10.5px] font-bold uppercase tracking-wider">
+                  <th class="py-2.5 px-3 text-center w-12">NO</th>
+                  <th class="py-2.5 px-3 w-44">WAKTU</th>
+                  <th class="py-2.5 px-3">AKUN / PENGGUNA</th>
+                  <th class="py-2.5 px-3 text-center w-36">AKTIVITAS</th>
+                  <th class="py-2.5 px-3 w-52">PERANGKAT</th>
+                  <th class="py-2.5 px-3 text-center w-44">BROWSER</th>
+                </tr>
+              </thead>
+              <tbody id="login-history-tbody" class="divide-y divide-slate-100 text-xs bg-white"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== TAB 11: PENGATURAN APOTEK & MARGIN ==================== -->
@@ -6088,7 +6165,8 @@
       PATIENTS: TENANT_STORAGE_PREFIX + 'patients_v1',
       MEDICAL_RECORDS: TENANT_STORAGE_PREFIX + 'medical_records_v1',
       PRESCRIPTIONS: TENANT_STORAGE_PREFIX + 'prescriptions_v1',
-      STOCK_OUT: TENANT_STORAGE_PREFIX + 'stock_out_v1'
+      STOCK_OUT: TENANT_STORAGE_PREFIX + 'stock_out_v1',
+      LOGIN_HISTORY: TENANT_STORAGE_PREFIX + 'login_history_v1'
     };
 
     registerKnownTenant(ACTIVE_TENANT_ID);
@@ -6649,6 +6727,7 @@
     let medicalRecords = loadState(STORAGE_KEYS.MEDICAL_RECORDS, []);
     let prescriptionsList = loadState(STORAGE_KEYS.PRESCRIPTIONS, []);
     let stockOutRecords = loadState(STORAGE_KEYS.STOCK_OUT, []);
+    let loginHistory = loadState(STORAGE_KEYS.LOGIN_HISTORY, []);
     let activeEmrPatientId = null;
     let rxDraftItems = [];
 
@@ -6938,6 +7017,7 @@
         if (errBox) errBox.classList.add('hidden');
         currentUser = found;
       window.__medikaOneLoginTime = Date.now();
+      if (typeof recordLoginHistory === 'function') recordLoginHistory(found, 'LOGIN');
       if (typeof window.registerActiveSessionPresence === 'function') {
         window.registerActiveSessionPresence(found);
       }
@@ -7055,6 +7135,7 @@
       const appShellEl = document.getElementById('app-shell');
       const loginScreenEl = document.getElementById('login-screen');
       const finishLogout = () => {
+        if (currentUser && typeof recordLoginHistory === 'function') recordLoginHistory(currentUser, 'LOGOUT');
         if (typeof window.clearActiveSessionPresence === 'function') window.clearActiveSessionPresence();
         currentUser = null;
         clearAllAuthSessions();
@@ -18168,8 +18249,190 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }).join('');
     };
 
+    function getDetailedClientInfo() {
+      const ua = navigator.userAgent || '';
+      const isTablet = /iPad|Tablet/i.test(ua);
+      const isMobile = !isTablet && /Android|iPhone|iPod|Mobile/i.test(ua);
+      const deviceType = isTablet ? 'Tablet' : (isMobile ? 'HP / Mobile' : 'PC / Laptop');
+
+      let os = 'Lainnya';
+      if (/Windows/i.test(ua)) os = 'Windows';
+      else if (/Android/i.test(ua)) os = 'Android';
+      else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+      else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+      else if (/Linux/i.test(ua)) os = 'Linux';
+
+      let browser = 'Browser Lainnya';
+      if (/Edg\//i.test(ua)) browser = 'Microsoft Edge';
+      else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+      else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = 'Google Chrome';
+      else if (/Firefox\//i.test(ua)) browser = 'Mozilla Firefox';
+      else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+
+      return {
+        deviceType,
+        os,
+        deviceLabel: `${deviceType} (${os})`,
+        browser,
+        isMobile: isMobile || isTablet
+      };
+    }
+
+    function recordLoginHistory(userObj, actionType) {
+      if (!userObj || !userObj.username) return;
+      if (!Array.isArray(loginHistory)) loginHistory = [];
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mi = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const meta = typeof getAccountRoleMeta === 'function' ? getAccountRoleMeta(userObj.role) : { label: userObj.role || '' };
+      const client = getDetailedClientInfo();
+
+      const entry = {
+        id: 'lh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        userId: userObj.id || '',
+        username: userObj.username || '',
+        name: userObj.name || userObj.username || '',
+        role: userObj.role || '',
+        roleLabel: userObj.title || meta.label || userObj.role || '',
+        action: actionType === 'LOGOUT' ? 'LOGOUT' : 'LOGIN',
+        timestamp: now.toISOString(),
+        dateKey: `${yyyy}-${mm}-${dd}`,
+        timeText: `${dd}/${mm}/${yyyy}, ${hh}.${mi}.${ss}`,
+        deviceLabel: client.deviceLabel,
+        isMobile: client.isMobile,
+        browser: client.browser
+      };
+
+      loginHistory.unshift(entry);
+      if (loginHistory.length > 500) loginHistory = loginHistory.slice(0, 500);
+      saveState(STORAGE_KEYS.LOGIN_HISTORY, loginHistory);
+      if (typeof renderLoginHistoryTable === 'function') renderLoginHistoryTable();
+    }
+
+    function resetLoginHistoryFilters() {
+      const uSel = document.getElementById('lh-filter-user');
+      const aSel = document.getElementById('lh-filter-action');
+      const dInp = document.getElementById('lh-filter-date');
+      const sInp = document.getElementById('lh-filter-search');
+      if (uSel) uSel.value = 'ALL';
+      if (aSel) aSel.value = 'ALL';
+      if (dInp) dInp.value = '';
+      if (sInp) sInp.value = '';
+      renderLoginHistoryTable();
+    }
+
+    function clearLoginHistory() {
+      if (!isCurrentUserOwner()) return;
+      if (!Array.isArray(loginHistory) || loginHistory.length === 0) {
+        showToast('Riwayat login & logout sudah kosong.', 'info');
+        return;
+      }
+      if (!confirm('Hapus seluruh riwayat login & logout akun?')) return;
+      loginHistory = [];
+      saveState(STORAGE_KEYS.LOGIN_HISTORY, loginHistory);
+      renderLoginHistoryTable();
+      showToast('Seluruh riwayat login & logout berhasil dibersihkan.', 'success');
+    }
+
+    function renderLoginHistoryTable() {
+      const card = document.getElementById('login-history-card');
+      const tbody = document.getElementById('login-history-tbody');
+      const badge = document.getElementById('login-history-count-badge');
+      const userSel = document.getElementById('lh-filter-user');
+      if (!card || !tbody) return;
+
+      if (!isCurrentUserOwner()) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+
+      if (!Array.isArray(loginHistory)) loginHistory = [];
+
+      // Populate Filter Akun dropdown while preserving selection
+      if (userSel) {
+        const prevVal = userSel.value || 'ALL';
+        const seen = new Map();
+        users.forEach(u => {
+          if (u && u.username) seen.set(u.username.toLowerCase(), { username: u.username, name: u.name || u.username });
+        });
+        loginHistory.forEach(h => {
+          if (h && h.username && !seen.has(h.username.toLowerCase())) {
+            seen.set(h.username.toLowerCase(), { username: h.username, name: h.name || h.username });
+          }
+        });
+        userSel.innerHTML = `<option value="ALL">Semua Akun</option>` +
+          Array.from(seen.values()).map(u => `<option value="${escapeHtml(u.username)}">${escapeHtml(u.name)} (@${escapeHtml(u.username)})</option>`).join('');
+        userSel.value = Array.from(userSel.options).some(o => o.value === prevVal) ? prevVal : 'ALL';
+      }
+
+      const fUser = (document.getElementById('lh-filter-user')?.value || 'ALL').toLowerCase();
+      const fAction = document.getElementById('lh-filter-action')?.value || 'ALL';
+      const fDate = document.getElementById('lh-filter-date')?.value || '';
+      const fSearch = (document.getElementById('lh-filter-search')?.value || '').trim().toLowerCase();
+
+      const filtered = loginHistory.filter(h => {
+        if (!h) return false;
+        if (fUser !== 'all' && String(h.username || '').toLowerCase() !== fUser) return false;
+        if (fAction !== 'ALL' && h.action !== fAction) return false;
+        if (fDate && h.dateKey !== fDate) return false;
+        if (fSearch) {
+          const hay = `${h.name || ''} @${h.username || ''} ${h.roleLabel || ''} ${h.deviceLabel || ''} ${h.browser || ''} ${h.action || ''}`.toLowerCase();
+          if (!hay.includes(fSearch)) return false;
+        }
+        return true;
+      });
+
+      if (badge) badge.textContent = `${filtered.length} Aktivitas`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada riwayat login &amp; logout yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((h, i) => {
+        const isLogin = h.action === 'LOGIN';
+        const actPill = isLogin
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E6F4EA] text-[#15803D] text-[11px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Login</span><span class="block text-[10px] text-slate-400 mt-0.5">Masuk ke aplikasi</span>`
+          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Logout</span><span class="block text-[10px] text-slate-400 mt-0.5">Keluar (Logout)</span>`;
+        const devIcon = h.isMobile ? 'smartphone' : 'monitor';
+        return `
+          <tr class="hover:bg-[#F2F7FC]/60 transition-colors">
+            <td class="py-3 px-3 text-center font-semibold text-slate-500">${i + 1}</td>
+            <td class="py-3 px-3 font-mono text-[11.5px] font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(h.timeText || '-')}</td>
+            <td class="py-3 px-3">
+              <p class="font-extrabold text-slate-900 leading-snug">${escapeHtml(h.name || h.username)}</p>
+              <p class="text-[11px] text-slate-500">@${escapeHtml(h.username)} • ${escapeHtml(h.roleLabel || '-')}</p>
+            </td>
+            <td class="py-3 px-3 text-center">${actPill}</td>
+            <td class="py-3 px-3">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                <i data-lucide="${devIcon}" class="w-3.5 h-3.5 text-[#124E96] shrink-0"></i>
+                <span>${escapeHtml(h.deviceLabel || '-')}</span>
+              </span>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-[11px] font-bold">
+                <i data-lucide="globe" class="w-3.5 h-3.5 text-[#124E96] shrink-0"></i>
+                <span>${escapeHtml(h.browser || '-')}</span>
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
     function renderUsersGrid() {
       if (typeof window.renderActiveSessionsCard === 'function') window.renderActiveSessionsCard();
+      if (typeof renderLoginHistoryTable === 'function') renderLoginHistoryTable();
       const grid = document.getElementById('users-list-grid');
       if (!grid) return;
 
@@ -24196,8 +24459,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     projectId: "apotek-prima-8544a",
     storageBucket: "apotek-prima-8544a.firebasestorage.app",
     messagingSenderId: "759284596299",
-    appId: "1:759284596299:web:078caab33536dd627897ce",
-    measurementId: "G-SSTCJTT4RX"
+    appId: "1:759284596299:web:078caab33536dd627897ce"
   };
 
   const activeTenantId = window.MEDIKAONE_TENANT_ID || 'medikaone-utama';
@@ -24336,7 +24598,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       STORAGE_KEYS.PATIENTS,
       STORAGE_KEYS.MEDICAL_RECORDS,
       STORAGE_KEYS.PRESCRIPTIONS,
-      STORAGE_KEYS.STOCK_OUT
+      STORAGE_KEYS.STOCK_OUT,
+      STORAGE_KEYS.LOGIN_HISTORY
     ];
 
     // Timpa fungsi saveState secara aman:
@@ -24433,6 +24696,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const vMedRec = parseSafe(STORAGE_KEYS.MEDICAL_RECORDS); if (Array.isArray(vMedRec)) medicalRecords = vMedRec;
         const vPresc = parseSafe(STORAGE_KEYS.PRESCRIPTIONS); if (Array.isArray(vPresc)) prescriptionsList = vPresc;
         const vStockOut = parseSafe(STORAGE_KEYS.STOCK_OUT); if (Array.isArray(vStockOut)) stockOutRecords = vStockOut;
+        const vLoginHist = parseSafe(STORAGE_KEYS.LOGIN_HISTORY); if (Array.isArray(vLoginHist)) loginHistory = vLoginHist;
 
         if (adaPerubahan) {
           applyBranding();
@@ -24465,6 +24729,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         else if (k === STORAGE_KEYS.SUPPLIERS && Array.isArray(val)) suppliers = val;
         else if (k === STORAGE_KEYS.STOCK_CARDS && val && typeof val === 'object') stockCards = val;
         else if (k === STORAGE_KEYS.STOCK_OUT && Array.isArray(val)) stockOutRecords = val;
+        else if (k === STORAGE_KEYS.LOGIN_HISTORY && Array.isArray(val)) { loginHistory = val; if (typeof renderLoginHistoryTable === 'function') renderLoginHistoryTable(); }
         else if (k === STORAGE_KEYS.LOANS && Array.isArray(val)) pharmacyLoans = val;
         else if (k === STORAGE_KEYS.RETURNS && Array.isArray(val)) returnsList = val;
         else if (k === STORAGE_KEYS.PAYABLES && Array.isArray(val)) payablesList = val;
